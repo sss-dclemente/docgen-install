@@ -1,0 +1,23 @@
+{
+  "role": "SSS DocGen Template Admin",
+  "description": "DocGen TEMPLATE-ADMIN role for humans who author templates, including through the Document Templates config page (genpages/docgen-template-config). Create/Read/Write/Delete and AppendTo on sss_documenttemplate and sss_templatedataset, plus everything in 'SSS DocGen User' (Preview calls sss_GenerateDocument, so it needs the same two privileges) — a superset, so one assignment is enough. READ THIS BEFORE ASSIGNING: sss_templatedataset.sss_fetchxml is executed by the rendering service as the APPLICATION USER, so a person who can write that table can read any table the application user can read (Output=data returns the rows). This role is therefore equivalent to the render role's read access, not to 'edit some templates'. Grant it to the few people you would give that read access to. Never assign it to the runtime identity (that is the whole point of the Seed/Render split) and do not fold it into a broad 'all users' role. The config page's 'Test query' button additionally runs the FetchXML as the signed-in user, which is bounded by that user's own business privileges.",
+  "privileges": [
+    "prvAppendTosss_documenttemplate",
+    "prvAppendTosss_templatedataset",
+    "prvCreatesss_documenttemplate",
+    "prvCreatesss_templatedataset",
+    "prvDeletesss_documenttemplate",
+    "prvDeletesss_templatedataset",
+    "prvReadEnvironmentVariableValue",
+    "prvReadsss_documenttemplate",
+    "prvReadsss_templatedataset",
+    "prvWritesss_documenttemplate",
+    "prvWritesss_templatedataset"
+  ],
+  "tables": {},
+  "notes": [
+    "Same provenance and same caveats as roles/docgen-user.json: the sss_* names are the ones moved out of the render manifests and already used by roles/docgen-seed.json; prvReadEnvironmentVariableValue is documented but in no manifest.",
+    "prvAppend on sss_templatedataset is absent for the reason given in roles/docgen-seed.json: the name could not be verified and the AppendTo halves are present. The config page sets sss_documenttemplateid and sss_parentdatasetid on datasets; if saving a dataset fails on a lookup, resolve the Append name from your own environment and pass it with --add.",
+    "Platform baseline (model-driven app access, read on user/business unit so lookups render) comes from the person's ordinary user role, as for 'SSS DocGen User'. Whether the config page needs anything beyond that could not be determined from the repository: it uses only the generative-page dataApi over the two sss_* tables and Xrm.WebApi."
+  ]
+}

@@ -1,0 +1,24 @@
+<fetch>
+  <entity name="msdyn_actual">
+    <attribute name="msdyn_actualid" />
+    <attribute name="msdyn_project" alias="msdyn_projectid" />
+    <attribute name="msdyn_task" />
+    <attribute name="msdyn_description" />
+    <attribute name="msdyn_transactionclassification" />
+    <attribute name="msdyn_transactiontypecode" />
+    <attribute name="msdyn_transactioncategory" />
+    <attribute name="msdyn_billingtype" />
+    <attribute name="msdyn_bookableresource" />
+    <attribute name="msdyn_resourcecategory" />
+    <attribute name="msdyn_quantity" />
+    <attribute name="msdyn_unit" />
+    <attribute name="msdyn_price" />
+    <attribute name="msdyn_amount" />
+    <attribute name="msdyn_documentdate" />
+    <order attribute="msdyn_documentdate" />
+    <filter type="and">
+      <condition attribute="msdyn_project" operator="eq" value="@entityId@" />
+      <condition attribute="msdyn_transactiontypecode" operator="eq" value="192350000" />
+    </filter>
+  </entity>
+</fetch>

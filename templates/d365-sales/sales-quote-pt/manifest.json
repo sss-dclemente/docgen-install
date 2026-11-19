@@ -1,0 +1,32 @@
+{
+  "code": "sales-quote-pt",
+  "name": "D365 Sales - Proposta (pt-PT)",
+  "family": "sales",
+  "culture": "pt-PT",
+  "draft": true,
+  "targetEntity": "quote",
+  "fileNamePattern": "Proposta_{{quote.0.quotenumber}}_{{today}}",
+  "datasets": [
+    {
+      "name": "quote",
+      "order": 0,
+      "parentDataset": null,
+      "parentKeyField": null,
+      "fetchXmlFile": "datasets/quote.xml"
+    },
+    {
+      "name": "quotedetail",
+      "order": 1,
+      "parentDataset": "quote",
+      "parentKeyField": "quoteid",
+      "fetchXmlFile": "datasets/quotedetail.xml"
+    },
+    {
+      "name": "account",
+      "order": 2,
+      "parentDataset": "quote",
+      "parentKeyField": "customerid",
+      "fetchXmlFile": "datasets/account.xml"
+    }
+  ]
+}

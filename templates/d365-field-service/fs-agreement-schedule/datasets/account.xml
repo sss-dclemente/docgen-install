@@ -1,0 +1,16 @@
+<fetch distinct="true">
+  <entity name="account">
+    <attribute name="accountid" />
+    <attribute name="name" />
+    <attribute name="accountnumber" />
+    <attribute name="telephone1" />
+    <attribute name="emailaddress1" />
+    <attribute name="address1_composite" />
+    <link-entity name="msdyn_agreement" from="msdyn_serviceaccount" to="accountid" link-type="inner" alias="agr">
+      <attribute name="msdyn_agreementid" alias="msdyn_agreementid" />
+      <filter type="and">
+        <condition attribute="msdyn_agreementid" operator="eq" value="@entityId@" />
+      </filter>
+    </link-entity>
+  </entity>
+</fetch>

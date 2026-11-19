@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<title>Fatura</title>
+<style>
+  :root {
+    --brand-primary: #0F6E6E;
+    --brand-primary-dark: #0A5252;
+    --brand-tint: #E6F1F0;
+    --brand-ink: #1A1A1A;
+    --brand-muted: #666666;
+    --brand-rule: #D8E3E2;
+    --font-brand: "Lato", "Helvetica Neue", Arial, "Liberation Sans", sans-serif;
+  }
+  @page { size: A4; margin: 0.6in 0.6in 0.7in 0.6in; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { font-family: var(--font-brand); font-size: 10pt; color: var(--brand-ink);
+    -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+  .header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 22pt; }
+  .wordmark { font-weight: 900; font-size: 22pt; letter-spacing: -0.5pt; color: var(--brand-primary); }
+  .wordmark .accent { color: var(--brand-primary-dark); }
+  .doc-title { text-align: right; }
+  .doc-title .banner { display: inline-block; background: var(--brand-primary-dark); color: #fff;
+    font-weight: 700; font-size: 15pt; letter-spacing: 1pt; padding: 4pt 14pt; }
+  .doc-meta { margin-top: 8pt; font-size: 9pt; color: var(--brand-muted); line-height: 1.6; }
+  .doc-meta b { color: var(--brand-ink); }
+
+  .parties { display: flex; justify-content: space-between; gap: 24pt; margin-bottom: 14pt; }
+  .party { flex: 1; }
+  .party .label { font-size: 7.5pt; text-transform: uppercase; letter-spacing: 1pt;
+    color: var(--brand-primary); font-weight: 700; margin-bottom: 4pt; }
+  .party .name { font-weight: 700; font-size: 11pt; }
+  .party .addr { color: var(--brand-muted); font-size: 9pt; line-height: 1.5; margin-top: 2pt; }
+
+  .contact-strip { background: var(--brand-tint); padding: 6pt 10pt; margin-bottom: 18pt;
+    font-size: 8.5pt; color: var(--brand-muted); line-height: 1.5; break-inside: avoid; }
+  .contact-strip b { color: var(--brand-ink); }
+
+  .subject { font-size: 11pt; font-weight: 700; margin-bottom: 10pt; }
+
+  table.lines { width: 100%; border-collapse: collapse; margin-bottom: 16pt; }
+  table.lines thead th { background: var(--brand-primary); color: #fff; font-size: 8.5pt;
+    text-transform: uppercase; letter-spacing: 0.5pt; text-align: left; padding: 7pt 10pt; }
+  table.lines thead th.num { text-align: right; }
+  table.lines tbody td { padding: 7pt 10pt; border-bottom: 0.75pt solid var(--brand-rule); font-size: 9.5pt; vertical-align: top; }
+  table.lines tbody td.num { text-align: right; white-space: nowrap; }
+  table.lines tbody tr:nth-child(even) td { background: var(--brand-tint); }
+  table.lines tfoot td { padding: 6pt 10pt; font-size: 8.5pt; color: var(--brand-muted);
+    border-top: 0.75pt solid var(--brand-rule); }
+  table.lines tfoot td.num { text-align: right; white-space: nowrap; }
+
+  .totals { width: 46%; margin-left: auto; flex: none; }
+  .totals tr td { padding: 4pt 10pt; font-size: 10pt; }
+  .totals tr td.lbl { color: var(--brand-muted); }
+  .totals tr td.val { text-align: right; white-space: nowrap; }
+  .totals tr.grand td { border-top: 1.5pt solid var(--brand-primary-dark);
+    font-weight: 800; font-size: 12pt; color: var(--brand-primary-dark); padding-top: 8pt; }
+
+  .footer { margin-top: 26pt; padding-top: 10pt; border-top: 0.75pt solid var(--brand-rule);
+    font-size: 8.5pt; color: var(--brand-muted); line-height: 1.6; }
+  .footer .due { color: var(--brand-primary-dark); font-weight: 700; }
+
+  /* SEPA payment block. The QR is sized here because the SVG carries a viewBox and no intrinsic
+     size. The epcQr helper emits "" when its inputs fail validation (with a warning on the response), so
+     an empty src is hidden rather than drawn as a broken image. */
+  /* Payment slip and totals share one row: the space left of the totals is otherwise empty, and a
+     separate block below the footer pushed a two-line invoice onto a second page that held nothing
+     but the QR — caught by PaymentQrPdfTests scanning the real PDF. */
+  .summary { display: flex; gap: 16pt; align-items: flex-start; break-inside: avoid; }
+  .pay { display: flex; gap: 10pt; align-items: center; flex: 1; min-width: 0; padding: 8pt 10pt;
+    border: 0.75pt solid var(--brand-rule); break-inside: avoid; }
+  .pay .qr { width: 28mm; height: 28mm; flex: none; }
+  .pay img[src=""] { display: none; }
+  .pay .label { font-size: 7.5pt; text-transform: uppercase; letter-spacing: 1pt;
+    color: var(--brand-primary); font-weight: 700; margin-bottom: 4pt; }
+  .pay .detail { font-size: 8pt; line-height: 1.5; }
+  .pay .detail .mono { font-family: "DejaVu Sans Mono", monospace; font-size: 7.5pt; white-space: nowrap; }
+  .pay .detail .nowrap { white-space: nowrap; }
+
+  /* ---------- Print pagination ---------- */
+  table.lines thead { display: table-header-group; }
+  table.lines tbody tr { break-inside: avoid; }
+  .totals { break-inside: avoid; }
+  .footer { break-inside: avoid; }
+  .parties { break-inside: avoid; }
+</style>
+</head>
+<body>
+{{!--
+  pt-PT variant of sales-invoice: same datasets and bindings, Portuguese labels, A4, and
+  "culture": "pt-PT" in manifest.json (sss_culture), so {{currency}} / {{number}} / {{formatDate}}
+  print "1.234,56 €" and "17/11/2026". Every {{currency}} still passes txcurrency.symbol: the
+  record's own symbol wins over the culture's, so a USD invoice prints "$", not "€".
+  Only TRANSACTION currency columns are selected; the *_base twins are never read.
+  Payment block: an EPC/SEPA QR from the org's sss_remittance row (sss_checkpayee = beneficiary,
+  sss_acct = IBAN), carrying an ISO 11649 RF reference built from the invoice number, so the
+  beneficiary's bank can match the transfer to the invoice. {{epcQr}} refuses a non-EUR invoice, a bad IBAN or an amount it cannot carry
+  exactly, and then renders nothing and warns.
+--}}
+{{#with invoice.0}}
+  <div class="header">
+    <div>
+      <div class="wordmark">Simple<span class="accent">Smooth</span>Safe</div>
+    </div>
+    <div class="doc-title">
+      <span class="banner">FATURA</span>
+      <div class="doc-meta">
+        <div><b>{{invoicenumber}}</b></div>
+        <div>Data: <b>{{formatDate createdon}}</b></div>
+        {{#if duedate}}<div>Vencimento: <b>{{formatDate duedate}}</b></div>{{/if}}
+        {{#if datedelivered}}<div>Entrega: <b>{{formatDate datedelivered}}</b></div>{{/if}}
+        <div>Moeda: <b>{{txcurrency.code}}</b></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="parties">
+    <div class="party">
+      <div class="label">Faturar a</div>
+      <div class="name">{{billto_name}}</div>
+      <div class="addr">
+        {{#if billto_line1}}{{billto_line1}}<br>{{/if}}
+        {{#if billto_line2}}{{billto_line2}}<br>{{/if}}
+        {{#if billto_line3}}{{billto_line3}}<br>{{/if}}
+        {{billto_city}} {{billto_stateorprovince}} {{billto_postalcode}}<br>
+        {{billto_country}}
+        {{#if billto_telephone}}<br>{{billto_telephone}}{{/if}}
+      </div>
+    </div>
+    <div class="party" style="text-align:right;">
+      <div class="label">Entregar a</div>
+      <div class="name">{{shipto_name}}</div>
+      <div class="addr">
+        {{#if shipto_line1}}{{shipto_line1}}<br>{{/if}}
+        {{#if shipto_line2}}{{shipto_line2}}<br>{{/if}}
+        {{#if shipto_line3}}{{shipto_line3}}<br>{{/if}}
+        {{shipto_city}} {{shipto_stateorprovince}} {{shipto_postalcode}}<br>
+        {{shipto_country}}
+      </div>
+    </div>
+  </div>
+
+  {{#each account}}
+  <div class="contact-strip">
+    <b>{{name}}</b>{{#if accountnumber}} &middot; Cliente {{accountnumber}}{{/if}}{{#if telephone1}} &middot; {{telephone1}}{{/if}}{{#if emailaddress1}} &middot; {{emailaddress1}}{{/if}}
+    {{#if primarycontact.fullname}}<br>A/C: {{primarycontact.fullname}}{{#if primarycontact.jobtitle}}, {{primarycontact.jobtitle}}{{/if}}{{#if primarycontact.email}} ({{primarycontact.email}}){{/if}}{{/if}}
+  </div>
+  {{/each}}
+
+  {{#if name}}<div class="subject">{{name}}</div>{{/if}}
+
+  <table class="lines">
+    <thead>
+      <tr>
+        <th style="width:6%;">#</th>
+        <th>Produto</th>
+        <th class="num">Qtd.</th>
+        <th>Unid.</th>
+        <th class="num">Preço unit.</th>
+        <th class="num">Desconto</th>
+        <th class="num">IVA</th>
+        <th class="num">Valor</th>
+      </tr>
+    </thead>
+    <tbody>
+      {{#each invoicedetail}}
+      <tr>
+        <td>{{number lineitemnumber 0}}</td>
+        <td>
+          {{#if productname}}{{productname}}{{else}}{{#if productdescription}}{{productdescription}}{{else}}&mdash;{{/if}}{{/if}}
+          {{#if description}}<div style="color:#666;font-size:8.5pt;">{{description}}</div>{{/if}}
+          {{#if shippingtrackingnumber}}<div style="color:#666;font-size:8.5pt;">Seguimento: {{shippingtrackingnumber}}</div>{{/if}}
+        </td>
+        <td class="num">{{number quantity}}</td>
+        <td>{{[uomid@name]}}</td>
+        <td class="num">{{currency priceperunit ../txcurrency.symbol}}</td>
+        <td class="num">{{currency manualdiscountamount ../txcurrency.symbol}}</td>
+        <td class="num">{{currency tax ../txcurrency.symbol}}</td>
+        <td class="num">{{currency extendedamount ../txcurrency.symbol}}</td>
+      </tr>
+      {{/each}}
+    </tbody>
+    <tfoot>
+      <tr>
+        <td colspan="2">Quantidade total faturada</td>
+        <td class="num">{{number (sum invoicedetail "quantity") 2}}</td>
+        <td colspan="5"></td>
+      </tr>
+    </tfoot>
+  </table>
+
+  <div class="summary">
+    {{#if ../remit.acct}}
+    <div class="pay">
+      <img class="qr" src="{{epcQr ../remit.checkPayee ../remit.acct totalamount txcurrency.code reference=(rfReference invoicenumber)}}" alt="Pagar com a app do banco">
+      <div class="detail">
+        <div class="label">Transferência SEPA</div>
+        <div>Beneficiário: <b>{{../remit.checkPayee}}</b></div>
+        <div>IBAN: <span class="mono">{{../remit.acct}}</span></div>
+        <div>Montante: <b>{{currency totalamount txcurrency.symbol}}</b> &middot; Fatura: <b class="nowrap">{{invoicenumber}}</b></div>
+        <div>Referência de pagamento: <span class="mono">{{rfReference invoicenumber group=true}}</span></div>
+        <div>Leia o código com a app do seu banco para preencher a transferência.</div>
+      </div>
+    </div>
+    {{/if}}
+    <table class="totals">
+      <tr><td class="lbl">Total das linhas</td><td class="val">{{currency totallineitemamount txcurrency.symbol}}</td></tr>
+      <tr><td class="lbl">Descontos de linha</td><td class="val">{{currency totallineitemdiscountamount txcurrency.symbol}}</td></tr>
+      <tr><td class="lbl">Desconto da fatura</td><td class="val">{{currency discountamount txcurrency.symbol}}</td></tr>
+      <tr><td class="lbl">Valor sem portes</td><td class="val">{{currency totalamountlessfreight txcurrency.symbol}}</td></tr>
+      <tr><td class="lbl">Portes</td><td class="val">{{currency freightamount txcurrency.symbol}}</td></tr>
+      <tr><td class="lbl">IVA</td><td class="val">{{currency totaltax txcurrency.symbol}}</td></tr>
+      <tr class="grand"><td class="lbl">Total a pagar ({{txcurrency.code}})</td><td class="val">{{currency totalamount txcurrency.symbol}}</td></tr>
+    </table>
+  </div>
+
+  <div class="footer">
+    {{#if duedate}}<div class="due">Pagamento até {{formatDate duedate "d 'de' MMMM 'de' yyyy"}}.</div>{{/if}}
+    <div>
+      {{#if [paymenttermscode@formatted]}}Condições de pagamento: {{[paymenttermscode@formatted]}}. {{/if}}
+      {{#if [shippingmethodcode@formatted]}}Envio: {{[shippingmethodcode@formatted]}}.{{/if}}
+    </div>
+    <div>Indique a referência {{invoicenumber}} no pagamento.</div>
+    {{#if description}}<div>{{description}}</div>{{/if}}
+    <div>Emitida em {{../todayLong}}. Valores em {{txcurrency.code}}.</div>
+  </div>
+
+{{/with}}
+</body>
+</html>

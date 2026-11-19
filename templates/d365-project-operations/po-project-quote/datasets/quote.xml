@@ -1,0 +1,36 @@
+<fetch>
+  <entity name="quote">
+    <attribute name="quoteid" />
+    <attribute name="quotenumber" />
+    <attribute name="name" />
+    <attribute name="revisionnumber" />
+    <attribute name="createdon" />
+    <attribute name="effectivefrom" />
+    <attribute name="effectiveto" />
+    <attribute name="description" />
+    <attribute name="customerid" />
+    <attribute name="totallineitemamount" />
+    <attribute name="discountamount" />
+    <attribute name="totaltax" />
+    <attribute name="totalamount" />
+    <attribute name="transactioncurrencyid" />
+    <attribute name="paymenttermscode" />
+    <attribute name="statuscode" />
+    <attribute name="billto_name" />
+    <attribute name="billto_line1" />
+    <attribute name="billto_line2" />
+    <attribute name="billto_line3" />
+    <attribute name="billto_city" />
+    <attribute name="billto_stateorprovince" />
+    <attribute name="billto_postalcode" />
+    <attribute name="billto_country" />
+    <filter type="and">
+      <condition attribute="quoteid" operator="eq" value="@entityId@" />
+    </filter>
+    <link-entity name="account" from="accountid" to="customerid" link-type="outer" alias="cust">
+      <attribute name="name" alias="customer.name" />
+      <attribute name="accountnumber" alias="customer.number" />
+      <attribute name="address1_composite" alias="customer.address" />
+    </link-entity>
+  </entity>
+</fetch>

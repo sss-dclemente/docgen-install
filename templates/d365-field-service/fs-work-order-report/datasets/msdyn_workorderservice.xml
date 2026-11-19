@@ -1,0 +1,25 @@
+<fetch>
+  <entity name="msdyn_workorderservice">
+    <attribute name="msdyn_workorderserviceid" />
+    <attribute name="msdyn_name" />
+    <attribute name="msdyn_description" />
+    <attribute name="msdyn_service" />
+    <attribute name="msdyn_unit" />
+    <attribute name="msdyn_estimateduration" />
+    <attribute name="msdyn_duration" />
+    <attribute name="msdyn_durationtobill" />
+    <attribute name="msdyn_unitamount" />
+    <attribute name="msdyn_discountamount" />
+    <attribute name="msdyn_subtotal" />
+    <attribute name="msdyn_totalamount" />
+    <attribute name="msdyn_linestatus" />
+    <attribute name="msdyn_lineorder" />
+    <attribute name="msdyn_customerasset" />
+    <attribute name="msdyn_workorderincident" />
+    <attribute name="msdyn_workorder" alias="msdyn_workorderid" />
+    <order attribute="msdyn_lineorder" descending="false" />
+    <filter type="and">
+      <condition attribute="msdyn_workorder" operator="eq" value="@entityId@" />
+    </filter>
+  </entity>
+</fetch>

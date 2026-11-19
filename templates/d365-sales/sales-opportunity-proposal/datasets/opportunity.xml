@@ -1,0 +1,45 @@
+<fetch>
+  <entity name="opportunity">
+    <attribute name="opportunityid" />
+    <attribute name="name" />
+    <attribute name="description" />
+    <attribute name="customerid" />
+    <attribute name="parentaccountid" />
+    <attribute name="createdon" />
+    <attribute name="estimatedclosedate" />
+    <attribute name="finaldecisiondate" />
+    <attribute name="estimatedvalue" />
+    <attribute name="budgetamount" />
+    <attribute name="closeprobability" />
+    <attribute name="currentsituation" />
+    <attribute name="customerneed" />
+    <attribute name="proposedsolution" />
+    <attribute name="qualificationcomments" />
+    <attribute name="quotecomments" />
+    <attribute name="stepname" />
+    <attribute name="salesstage" />
+    <attribute name="opportunityratingcode" />
+    <attribute name="purchasetimeframe" />
+    <attribute name="purchaseprocess" />
+    <attribute name="timeline" />
+    <attribute name="totallineitemamount" />
+    <attribute name="totallineitemdiscountamount" />
+    <attribute name="discountamount" />
+    <attribute name="discountpercentage" />
+    <attribute name="totaldiscountamount" />
+    <attribute name="totalamountlessfreight" />
+    <attribute name="freightamount" />
+    <attribute name="totaltax" />
+    <attribute name="totalamount" />
+    <filter type="and">
+      <condition attribute="opportunityid" operator="in">
+        <value>@entityId@</value>
+      </condition>
+    </filter>
+    <link-entity name="transactioncurrency" from="transactioncurrencyid" to="transactioncurrencyid" link-type="outer" alias="tc">
+      <attribute name="isocurrencycode" alias="txcurrency.code" />
+      <attribute name="currencysymbol" alias="txcurrency.symbol" />
+      <attribute name="currencyname" alias="txcurrency.name" />
+    </link-entity>
+  </entity>
+</fetch>

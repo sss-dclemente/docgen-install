@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Statement of account</title>
+<style>
+  :root {
+    --brand-primary: #0F6E6E;
+    --brand-primary-dark: #0A5252;
+    --brand-tint: #E6F1F0;
+    --brand-ink: #1A1A1A;
+    --brand-muted: #666666;
+    --brand-rule: #D8E3E2;
+    --font-brand: "Lato", "Helvetica Neue", Arial, "Liberation Sans", sans-serif;
+  }
+  @page { size: Letter; margin: 0.6in 0.6in 0.7in 0.6in; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { font-family: var(--font-brand); font-size: 10pt; color: var(--brand-ink);
+    -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 22pt; }
+  .wordmark { font-weight: 900; font-size: 22pt; letter-spacing: -0.5pt; color: var(--brand-primary); }
+  .wordmark .accent { color: var(--brand-primary-dark); }
+  .issuer { font-size: 8.5pt; color: var(--brand-muted); margin-top: 3pt; }
+  .doc-title { text-align: right; }
+  .doc-title .banner { display: inline-block; background: var(--brand-primary-dark); color: #fff;
+    font-weight: 700; font-size: 13pt; letter-spacing: 1pt; padding: 4pt 14pt; white-space: nowrap; }
+  .party { margin-bottom: 20pt; }
+  .party .label { font-size: 7.5pt; text-transform: uppercase; letter-spacing: 1pt;
+    color: var(--brand-primary); font-weight: 700; margin-bottom: 4pt; }
+  .party .name { font-weight: 700; font-size: 12pt; }
+  .party .sub { color: var(--brand-muted); font-size: 9pt; line-height: 1.5; margin-top: 2pt; }
+  table.rows { width: 100%; border-collapse: collapse; margin-bottom: 14pt; }
+  table.rows thead th { background: var(--brand-primary); color: #fff; font-size: 8.5pt;
+    text-transform: uppercase; letter-spacing: 0.5pt; text-align: left; padding: 7pt 10pt; }
+  table.rows thead th.num { text-align: right; }
+  table.rows tbody td { padding: 7pt 10pt; border-bottom: 0.75pt solid var(--brand-rule); font-size: 9.5pt; }
+  table.rows tbody td.num { text-align: right; white-space: nowrap; }
+  table.rows tbody td.code { font-family: "Consolas", monospace; }
+  table.rows tbody tr:nth-child(even) td { background: var(--brand-tint); }
+  .empty { padding: 16pt; color: var(--brand-muted); font-style: italic; }
+  .totals { width: 48%; margin-left: auto; }
+  .totals tr td { padding: 6pt 12pt; }
+  .totals tr.grand td { border-top: 2pt solid var(--brand-primary-dark);
+    font-weight: 800; font-size: 13pt; color: var(--brand-primary-dark); }
+  .totals td.val { text-align: right; white-space: nowrap; }
+  .footer { margin-top: 26pt; padding-top: 10pt; border-top: 0.75pt solid var(--brand-rule);
+    font-size: 8.5pt; color: var(--brand-muted); line-height: 1.6; }
+</style>
+</head>
+<body>
+  <div class="header">
+    <div>
+      <div class="wordmark">Simple<span class="accent">Smooth</span>Safe</div>
+      
+    </div>
+    <div class="doc-title"><span class="banner">STATEMENT OF ACCOUNT</span></div>
+  </div>
+
+  {{#with account.0}}
+  <div class="party">
+    <div class="label">Account</div>
+    <div class="name">{{name}}</div>
+    <div class="sub">
+      {{#if accountnumber}}Account #{{accountnumber}}<br>{{/if}}
+      {{#if address1_composite}}{{address1_composite}}{{/if}}
+    </div>
+  </div>
+  {{/with}}
+
+  <table class="rows">
+    <thead>
+      <tr>
+        <th>Invoice</th>
+        <th>Description</th>
+        <th class="num">Invoice date</th>
+        <th class="num">Due date</th>
+        <th class="num">Amount</th>
+      </tr>
+    </thead>
+    <tbody>
+      {{#each invoices}}
+      <tr>
+        <td class="code">{{invoicenumber}}</td>
+        <td>{{name}}</td>
+        <td class="num">{{formatDate createdon "MMM d, yyyy"}}</td>
+        <td class="num">{{formatDate duedate "MMM d, yyyy"}}</td>
+        <td class="num">{{currency totalamount}}</td>
+      </tr>
+      {{else}}
+      <tr><td class="empty" colspan="5">No invoices for this account.</td></tr>
+      {{/each}}
+    </tbody>
+  </table>
+
+  <table class="totals">
+    <tr class="grand"><td>Total</td><td class="val">{{currency (sum invoices "totalamount")}}</td></tr>
+  </table>
+
+  <div class="footer">
+    <div>This statement lists invoices on record for the account above. Please reference the invoice number with any payment.</div>
+  </div>
+</body>
+</html>

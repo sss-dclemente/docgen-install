@@ -1,0 +1,16 @@
+<fetch distinct="true">
+  <entity name="account">
+    <attribute name="accountid" />
+    <attribute name="name" />
+    <attribute name="accountnumber" />
+    <attribute name="telephone1" />
+    <attribute name="emailaddress1" />
+    <attribute name="address1_composite" />
+    <link-entity name="msdyn_workorder" from="msdyn_serviceaccount" to="accountid" link-type="inner" alias="wo">
+      <attribute name="msdyn_workorderid" alias="msdyn_workorderid" />
+      <filter type="and">
+        <condition attribute="msdyn_workorderid" operator="eq" value="@entityId@" />
+      </filter>
+    </link-entity>
+  </entity>
+</fetch>

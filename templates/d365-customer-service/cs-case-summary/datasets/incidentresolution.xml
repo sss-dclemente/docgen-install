@@ -1,0 +1,34 @@
+<fetch>
+  <!--
+    Case Resolution activities for the case. This is where the real resolution timestamp lives:
+    incident itself has no resolvedon column, so without this dataset CustomerServiceEnricher can
+    only fall back to modifiedon, which is "last touched" and moves every time anyone edits a
+    resolved case.
+
+    statecode 1 = Completed. Open (0) and Canceled (2) resolutions are excluded so a cancelled
+    resolution attempt cannot date the case. A case that is resolved, reopened and resolved again
+    has more than one Completed row, so the newest actualend comes first and the enricher takes
+    the head of the list.
+
+    incidentid is the child FK AND the parent's primary key name, so TreeBuilder's exact-name match
+    fires without the aliasing the other child datasets here need.
+  -->
+  <entity name="incidentresolution">
+    <attribute name="activityid" />
+    <attribute name="incidentid" />
+    <attribute name="subject" />
+    <attribute name="description" />
+    <attribute name="actualend" />
+    <attribute name="actualdurationminutes" />
+    <attribute name="timespent" />
+    <attribute name="totaltimespent" />
+    <attribute name="resolutiontypecode" />
+    <attribute name="statecode" />
+    <attribute name="createdon" />
+    <order attribute="actualend" descending="true" />
+    <filter type="and">
+      <condition attribute="incidentid" operator="eq" value="@entityId@" />
+      <condition attribute="statecode" operator="eq" value="1" />
+    </filter>
+  </entity>
+</fetch>

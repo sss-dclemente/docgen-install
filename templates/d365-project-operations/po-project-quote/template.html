@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Project Quote</title>
+<style>
+  :root {
+    --brand-primary: #0F6E6E;
+    --brand-primary-dark: #0A5252;
+    --brand-tint: #E6F1F0;
+    --brand-ink: #1A1A1A;
+    --brand-muted: #666666;
+    --brand-rule: #D8E3E2;
+    --font-brand: "Lato", "Helvetica Neue", Arial, "Liberation Sans", sans-serif;
+  }
+  @page { size: Letter; margin: 0.6in 0.6in 0.7in 0.6in; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { font-family: var(--font-brand); font-size: 10pt; color: var(--brand-ink);
+    -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+  .header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 22pt; }
+  .wordmark { font-weight: 900; font-size: 22pt; letter-spacing: -0.5pt; color: var(--brand-primary); }
+  .wordmark .accent { color: var(--brand-primary-dark); }
+  .doc-title { text-align: right; }
+  .doc-title .banner { display: inline-block; background: var(--brand-primary-dark); color: #fff;
+    font-weight: 700; font-size: 15pt; letter-spacing: 1pt; padding: 4pt 14pt; }
+  .doc-meta { margin-top: 8pt; font-size: 9pt; color: var(--brand-muted); line-height: 1.6; }
+  .doc-meta b { color: var(--brand-ink); }
+
+  .parties { display: flex; justify-content: space-between; gap: 24pt; margin-bottom: 20pt; }
+  .party { flex: 1; }
+  .party .label { font-size: 7.5pt; text-transform: uppercase; letter-spacing: 1pt;
+    color: var(--brand-primary); font-weight: 700; margin-bottom: 4pt; }
+  .party .name { font-weight: 700; font-size: 11pt; }
+  .party .addr { color: var(--brand-muted); font-size: 9pt; line-height: 1.5; margin-top: 2pt; }
+
+  h2.section { font-size: 9pt; text-transform: uppercase; letter-spacing: 1pt;
+    color: var(--brand-primary-dark); margin: 18pt 0 6pt; }
+  p.intro { font-size: 9.5pt; line-height: 1.55; color: var(--brand-ink); margin-bottom: 6pt; }
+
+  table.lines { width: 100%; border-collapse: collapse; margin-bottom: 12pt; }
+  table.lines thead th { background: var(--brand-primary); color: #fff; font-size: 8.5pt;
+    text-transform: uppercase; letter-spacing: 0.5pt; text-align: left; padding: 7pt 10pt; }
+  table.lines thead th.num { text-align: right; }
+  table.lines tbody td { padding: 6pt 10pt; border-bottom: 0.75pt solid var(--brand-rule); font-size: 9.5pt; vertical-align: top; }
+  table.lines tbody td.num { text-align: right; white-space: nowrap; }
+  table.lines tbody tr:nth-child(even) td { background: var(--brand-tint); }
+  table.lines tbody tr.group-head td { background: var(--brand-primary-dark); color: #fff;
+    font-weight: 700; font-size: 8.5pt; text-transform: uppercase; letter-spacing: 0.5pt; }
+  table.lines tbody tr.group-total td { font-weight: 700; border-bottom: 1.25pt solid var(--brand-primary-dark); }
+
+  .totals { width: 44%; margin-left: auto; }
+  .totals tr td { padding: 5pt 10pt; font-size: 10pt; }
+  .totals tr td.lbl { color: var(--brand-muted); }
+  .totals tr td.val { text-align: right; white-space: nowrap; }
+  .totals tr.grand td { border-top: 1.5pt solid var(--brand-primary-dark);
+    font-weight: 800; font-size: 12pt; color: var(--brand-primary-dark); padding-top: 8pt; }
+
+  .accept { margin-top: 24pt; border: 0.75pt solid var(--brand-rule); padding: 12pt; }
+  .accept .label { font-size: 7.5pt; text-transform: uppercase; letter-spacing: 1pt;
+    color: var(--brand-primary); font-weight: 700; margin-bottom: 10pt; }
+  .accept .sigrow { display: flex; gap: 24pt; margin-top: 18pt; }
+  .accept .sig { flex: 1; border-top: 0.75pt solid var(--brand-ink); padding-top: 4pt;
+    font-size: 8pt; color: var(--brand-muted); }
+
+  .footer { margin-top: 20pt; padding-top: 10pt; border-top: 0.75pt solid var(--brand-rule);
+    font-size: 8.5pt; color: var(--brand-muted); line-height: 1.6; }
+  .empty { color: var(--brand-muted); font-size: 9pt; font-style: italic; padding: 6pt 0 12pt; }
+
+  /* ---------- Print pagination ---------- */
+  table.lines thead { display: table-header-group; }
+  table.lines tbody tr { break-inside: avoid; }
+  .totals { break-inside: avoid; }
+  .accept { break-inside: avoid; }
+  .footer { break-inside: avoid; }
+  h2.section { break-after: avoid; }
+</style>
+</head>
+<body>
+{{#with quote.0}}
+  <div class="header">
+    <div class="wordmark">Simple<span class="accent">Smooth</span>Safe</div>
+    <div class="doc-title">
+      <span class="banner">QUOTE</span>
+      <div class="doc-meta">
+        <div><b>{{quotenumber}}</b>{{#if revisionnumber}} &middot; rev {{number revisionnumber 0}}{{/if}}</div>
+        <div>Quote date: <b>{{formatDate createdon "MMM d, yyyy"}}</b></div>
+        {{#if effectiveto}}<div>Valid until: <b>{{formatDate effectiveto "MMM d, yyyy"}}</b></div>{{/if}}
+        {{#if [statuscode@formatted]}}<div>Status: <b>{{[statuscode@formatted]}}</b></div>{{/if}}
+      </div>
+    </div>
+  </div>
+
+  <div class="parties">
+    <div class="party">
+      <div class="label">Prepared For</div>
+      <div class="name">{{#if customer.name}}{{customer.name}}{{else}}{{[customerid@name]}}{{/if}}</div>
+      <div class="addr">
+        {{#if customer.number}}Client #{{customer.number}}<br>{{/if}}
+        {{#if billto_line1}}{{billto_line1}}<br>{{/if}}
+        {{#if billto_line2}}{{billto_line2}}<br>{{/if}}
+        {{#if billto_city}}{{billto_city}} {{billto_stateorprovince}} {{billto_postalcode}}<br>{{/if}}
+        {{#if billto_country}}{{billto_country}}{{/if}}
+      </div>
+    </div>
+    <div class="party" style="text-align:right;">
+      <div class="label">Engagement</div>
+      <div class="name">{{name}}</div>
+      {{#each ../msdyn_project}}
+      <div class="addr">
+        Project: {{msdyn_subject}}<br>
+        {{#if [msdyn_projectmanager@name]}}Project manager: {{[msdyn_projectmanager@name]}}<br>{{/if}}
+        {{#if msdyn_scheduledstart}}{{formatDate msdyn_scheduledstart "MMM d, yyyy"}} &ndash; {{formatDate msdyn_finish "MMM d, yyyy"}}{{/if}}
+      </div>
+      {{/each}}
+    </div>
+  </div>
+
+  {{#if description}}
+  <h2 class="section">Scope</h2>
+  <p class="intro">{{description}}</p>
+  {{/if}}
+
+  <h2 class="section">Quote Lines</h2>
+  <table class="lines">
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Description</th>
+        <th class="num">Qty</th>
+        <th class="num">Unit Price</th>
+        <th class="num">Tax</th>
+        <th class="num">Amount</th>
+      </tr>
+    </thead>
+    <tbody>
+      {{#each quotedetail}}
+      <tr>
+        <td>{{lineitemnumber}}</td>
+        <td>{{#if productdescription}}{{productdescription}}{{else}}&mdash;{{/if}}</td>
+        <td class="num">{{number quantity}}</td>
+        <td class="num">{{currency priceperunit}}</td>
+        <td class="num">{{currency tax}}</td>
+        <td class="num">{{currency extendedamount}}</td>
+      </tr>
+      {{/each}}
+    </tbody>
+  </table>
+
+  <h2 class="section">Estimate Detail</h2>
+  {{#if msdyn_quotelinetransaction}}
+  <table class="lines">
+    <thead>
+      <tr>
+        <th>Description</th>
+        <th>Role / Category</th>
+        <th>Billing</th>
+        <th class="num">Qty</th>
+        <th class="num">Rate</th>
+        <th class="num">Amount</th>
+      </tr>
+    </thead>
+    <tbody>
+      {{#groupBy msdyn_quotelinetransaction "msdyn_transactionclassification@formatted"}}
+      <tr class="group-head"><td colspan="6">{{#if key}}{{key}}{{else}}Other{{/if}}</td></tr>
+        {{#each items}}
+        <tr>
+          <td>{{#if msdyn_description}}{{msdyn_description}}{{else}}&mdash;{{/if}}</td>
+          <td>{{#if [msdyn_resourcecategory@name]}}{{[msdyn_resourcecategory@name]}}{{else}}{{[msdyn_transactioncategory@name]}}{{/if}}</td>
+          <td>{{[msdyn_billingtype@formatted]}}</td>
+          <td class="num">{{number msdyn_quantity}}</td>
+          <td class="num">{{currency msdyn_price}}</td>
+          <td class="num">{{currency msdyn_amount}}</td>
+        </tr>
+        {{/each}}
+      <tr class="group-total">
+        <td colspan="3">{{#if key}}{{key}}{{else}}Other{{/if}} subtotal</td>
+        <td class="num">{{number (sum items "msdyn_quantity")}}</td>
+        <td class="num"></td>
+        <td class="num">{{currency (sum items "msdyn_amount")}}</td>
+      </tr>
+      {{/groupBy}}
+    </tbody>
+  </table>
+  {{else}}
+  <div class="empty">No estimate detail lines are associated with this quote.</div>
+  {{/if}}
+
+  <table class="totals">
+    <tr><td class="lbl">Subtotal</td><td class="val">{{currency totallineitemamount}}</td></tr>
+    <tr><td class="lbl">Discount</td><td class="val">{{currency discountamount}}</td></tr>
+    <tr><td class="lbl">Tax</td><td class="val">{{currency totaltax}}</td></tr>
+    <tr class="grand"><td class="lbl">Quote Total</td><td class="val">{{currency totalamount}}</td></tr>
+  </table>
+
+  <div class="accept">
+    <div class="label">Acceptance</div>
+    <div style="font-size:9pt;line-height:1.55;">
+      By signing below the client accepts quote {{quotenumber}}{{#if effectiveto}}, valid until {{formatDate effectiveto "MMMM d, yyyy"}}{{/if}}.
+      {{#if [paymenttermscode@formatted]}}Payment terms: {{[paymenttermscode@formatted]}}.{{/if}}
+    </div>
+    <div class="sigrow">
+      <div class="sig">Authorized signature</div>
+      <div class="sig">Printed name &amp; title</div>
+      <div class="sig">Date</div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <div>Prepared {{formatDate createdon "MMMM d, yyyy"}}. Generated {{../todayLong}}.</div>
+  </div>
+{{/with}}
+</body>
+</html>

@@ -1,0 +1,21 @@
+{
+  "name": "sss-docgen-client",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "seed": "node tools/seed.mjs",
+    "seed-remittance": "node tools/seed-remittance.mjs",
+    "sync-role": "node tools/sync-role.mjs",
+    "health": "node tools/health-check.mjs",
+    "preview": "node tools/preview.mjs",
+    "capture-sample": "node tools/capture-sample.mjs",
+    "lint-template": "node tools/lint-template.mjs",
+    "lint-literals": "node tools/lint-literals.mjs",
+    "register-commands": "node tools/register-commands.mjs"
+  },
+  "dependencies": {
+    "dotenv": "^18.0.9",
+    "handlebars": "^4.7.10",
+    "qrcode-generator": "^2.0.4"
+  }
+}

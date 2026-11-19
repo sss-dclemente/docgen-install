@@ -1,0 +1,38 @@
+{
+  "code": "po-contract-sow",
+  "name": "D365 Project Operations - Contract Statement of Work",
+  "family": "project",
+  "draft": true,
+  "targetEntity": "salesorder",
+  "fileNamePattern": "SOW_{{salesorder.0.ordernumber}}",
+  "datasets": [
+    {
+      "name": "salesorder",
+      "order": 0,
+      "parentDataset": null,
+      "parentKeyField": null,
+      "fetchXmlFile": "datasets/salesorder.xml"
+    },
+    {
+      "name": "salesorderdetail",
+      "order": 1,
+      "parentDataset": "salesorder",
+      "parentKeyField": "salesorderid",
+      "fetchXmlFile": "datasets/salesorderdetail.xml"
+    },
+    {
+      "name": "msdyn_orderlinetransaction",
+      "order": 2,
+      "parentDataset": "salesorder",
+      "parentKeyField": "salesorderid",
+      "fetchXmlFile": "datasets/msdyn_orderlinetransaction.xml"
+    },
+    {
+      "name": "msdyn_project",
+      "order": 3,
+      "parentDataset": null,
+      "parentKeyField": null,
+      "fetchXmlFile": "datasets/msdyn_project.xml"
+    }
+  ]
+}

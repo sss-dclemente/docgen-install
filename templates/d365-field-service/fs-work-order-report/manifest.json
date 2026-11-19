@@ -1,0 +1,66 @@
+{
+  "code": "fs-work-order-report",
+  "name": "Field Service - Work Order Service Report",
+  "family": "workorder",
+  "draft": true,
+  "targetEntity": "msdyn_workorder",
+  "fileNamePattern": "WorkOrder_{{msdyn_workorder.0.msdyn_name}}_{{today}}",
+  "datasets": [
+    {
+      "name": "msdyn_workorder",
+      "order": 0,
+      "parentDataset": null,
+      "parentKeyField": null,
+      "fetchXmlFile": "datasets/msdyn_workorder.xml"
+    },
+    {
+      "name": "account",
+      "order": 1,
+      "parentDataset": "msdyn_workorder",
+      "parentKeyField": "msdyn_workorderid",
+      "fetchXmlFile": "datasets/account.xml"
+    },
+    {
+      "name": "msdyn_customerasset",
+      "order": 2,
+      "parentDataset": "msdyn_workorder",
+      "parentKeyField": "msdyn_workorderid",
+      "fetchXmlFile": "datasets/msdyn_customerasset.xml"
+    },
+    {
+      "name": "msdyn_workorderincident",
+      "order": 3,
+      "parentDataset": "msdyn_workorder",
+      "parentKeyField": "msdyn_workorderid",
+      "fetchXmlFile": "datasets/msdyn_workorderincident.xml"
+    },
+    {
+      "name": "msdyn_workorderservicetask",
+      "order": 4,
+      "parentDataset": "msdyn_workorder",
+      "parentKeyField": "msdyn_workorderid",
+      "fetchXmlFile": "datasets/msdyn_workorderservicetask.xml"
+    },
+    {
+      "name": "msdyn_workorderservice",
+      "order": 5,
+      "parentDataset": "msdyn_workorder",
+      "parentKeyField": "msdyn_workorderid",
+      "fetchXmlFile": "datasets/msdyn_workorderservice.xml"
+    },
+    {
+      "name": "msdyn_workorderproduct",
+      "order": 6,
+      "parentDataset": "msdyn_workorder",
+      "parentKeyField": "msdyn_workorderid",
+      "fetchXmlFile": "datasets/msdyn_workorderproduct.xml"
+    },
+    {
+      "name": "bookableresourcebooking",
+      "order": 7,
+      "parentDataset": "msdyn_workorder",
+      "parentKeyField": "msdyn_workorderid",
+      "fetchXmlFile": "datasets/bookableresourcebooking.xml"
+    }
+  ]
+}

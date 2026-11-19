@@ -1,0 +1,38 @@
+{
+  "code": "po-project-quote",
+  "name": "D365 Project Operations - Project Quote",
+  "family": "project",
+  "draft": true,
+  "targetEntity": "quote",
+  "fileNamePattern": "ProjectQuote_{{quote.0.quotenumber}}",
+  "datasets": [
+    {
+      "name": "quote",
+      "order": 0,
+      "parentDataset": null,
+      "parentKeyField": null,
+      "fetchXmlFile": "datasets/quote.xml"
+    },
+    {
+      "name": "quotedetail",
+      "order": 1,
+      "parentDataset": "quote",
+      "parentKeyField": "quoteid",
+      "fetchXmlFile": "datasets/quotedetail.xml"
+    },
+    {
+      "name": "msdyn_quotelinetransaction",
+      "order": 2,
+      "parentDataset": "quote",
+      "parentKeyField": "quoteid",
+      "fetchXmlFile": "datasets/msdyn_quotelinetransaction.xml"
+    },
+    {
+      "name": "msdyn_project",
+      "order": 3,
+      "parentDataset": null,
+      "parentKeyField": null,
+      "fetchXmlFile": "datasets/msdyn_project.xml"
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "code": "po-project-invoice",
+  "name": "D365 Project Operations - Project Invoice",
+  "family": "project",
+  "draft": true,
+  "targetEntity": "invoice",
+  "fileNamePattern": "ProjectInvoice_{{invoice.0.invoicenumber}}",
+  "datasets": [
+    {
+      "name": "invoice",
+      "order": 0,
+      "parentDataset": null,
+      "parentKeyField": null,
+      "fetchXmlFile": "datasets/invoice.xml"
+    },
+    {
+      "name": "invoicedetail",
+      "order": 1,
+      "parentDataset": "invoice",
+      "parentKeyField": "invoiceid",
+      "fetchXmlFile": "datasets/invoicedetail.xml"
+    },
+    {
+      "name": "msdyn_invoicelinetransaction",
+      "order": 2,
+      "parentDataset": "invoice",
+      "parentKeyField": "invoiceid",
+      "fetchXmlFile": "datasets/msdyn_invoicelinetransaction.xml"
+    },
+    {
+      "name": "account",
+      "order": 3,
+      "parentDataset": "invoice",
+      "parentKeyField": "customerid",
+      "fetchXmlFile": "datasets/account.xml"
+    },
+    {
+      "name": "msdyn_project",
+      "order": 4,
+      "parentDataset": null,
+      "parentKeyField": null,
+      "fetchXmlFile": "datasets/msdyn_project.xml"
+    }
+  ]
+}

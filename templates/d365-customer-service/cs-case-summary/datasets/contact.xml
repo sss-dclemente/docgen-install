@@ -1,0 +1,17 @@
+<fetch>
+  <entity name="contact">
+    <attribute name="contactid" />
+    <attribute name="fullname" />
+    <attribute name="jobtitle" />
+    <attribute name="emailaddress1" />
+    <attribute name="telephone1" />
+    <attribute name="mobilephone" />
+    <attribute name="address1_composite" />
+    <link-entity name="incident" from="primarycontactid" to="contactid" link-type="inner" alias="case">
+      <attribute name="incidentid" alias="incidentid" />
+      <filter type="and">
+        <condition attribute="incidentid" operator="eq" value="@entityId@" />
+      </filter>
+    </link-entity>
+  </entity>
+</fetch>

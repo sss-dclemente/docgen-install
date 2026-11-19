@@ -1,0 +1,22 @@
+<fetch>
+  <entity name="msdyn_workorderincident">
+    <attribute name="msdyn_workorderincidentid" />
+    <attribute name="msdyn_name" />
+    <attribute name="msdyn_description" />
+    <attribute name="msdyn_incidenttype" />
+    <attribute name="msdyn_estimatedduration" />
+    <attribute name="msdyn_incidentresolved" />
+    <attribute name="msdyn_taskspercentcompleted" />
+    <attribute name="msdyn_isprimary" />
+    <attribute name="msdyn_primaryresolution" />
+    <attribute name="msdyn_customerasset" />
+    <attribute name="msdyn_functionallocation" />
+    <attribute name="msdyn_trade" />
+    <attribute name="msdyn_workorder" alias="msdyn_workorderid" />
+    <order attribute="msdyn_isprimary" descending="true" />
+    <order attribute="msdyn_name" descending="false" />
+    <filter type="and">
+      <condition attribute="msdyn_workorder" operator="eq" value="@entityId@" />
+    </filter>
+  </entity>
+</fetch>

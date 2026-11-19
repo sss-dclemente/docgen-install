@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Project Status Report</title>
+<style>
+  :root {
+    --brand-primary: #0F6E6E;
+    --brand-primary-dark: #0A5252;
+    --brand-tint: #E6F1F0;
+    --brand-ink: #1A1A1A;
+    --brand-muted: #666666;
+    --brand-rule: #D8E3E2;
+    --font-brand: "Lato", "Helvetica Neue", Arial, "Liberation Sans", sans-serif;
+  }
+  /* Bottom margin is deeper than the others to leave room for the running footer
+     declared as <template id="pdf-footer"> at the end of this file. */
+  @page { size: Letter; margin: 0.6in 0.6in 0.85in 0.6in; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { font-family: var(--font-brand); font-size: 10pt; color: var(--brand-ink);
+    -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+  .header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 18pt; }
+  .wordmark { font-weight: 900; font-size: 22pt; letter-spacing: -0.5pt; color: var(--brand-primary); }
+  .wordmark .accent { color: var(--brand-primary-dark); }
+  .doc-title { text-align: right; }
+  .doc-title .banner { display: inline-block; background: var(--brand-primary-dark); color: #fff;
+    font-weight: 700; font-size: 13pt; letter-spacing: 1pt; padding: 4pt 14pt; }
+  .doc-meta { margin-top: 8pt; font-size: 9pt; color: var(--brand-muted); line-height: 1.6; }
+  .doc-meta b { color: var(--brand-ink); }
+
+  h1.proj { font-size: 16pt; font-weight: 800; color: var(--brand-primary-dark); margin-bottom: 2pt; }
+  p.lede { font-size: 9.5pt; color: var(--brand-muted); line-height: 1.5; margin-bottom: 16pt; }
+
+  h2.section { font-size: 9pt; text-transform: uppercase; letter-spacing: 1pt;
+    color: var(--brand-primary-dark); margin: 18pt 0 6pt; }
+
+  .tiles { display: flex; gap: 10pt; margin-bottom: 6pt; }
+  .tile { flex: 1; background: var(--brand-tint); padding: 9pt 11pt; }
+  .tile .k { font-size: 7.5pt; text-transform: uppercase; letter-spacing: 0.8pt;
+    color: var(--brand-primary); font-weight: 700; }
+  .tile .v { font-size: 14pt; font-weight: 800; color: var(--brand-primary-dark); margin-top: 3pt; }
+  .tile .s { font-size: 8pt; color: var(--brand-muted); margin-top: 2pt; }
+
+  table.lines { width: 100%; border-collapse: collapse; margin-bottom: 12pt; }
+  table.lines thead th { background: var(--brand-primary); color: #fff; font-size: 8.5pt;
+    text-transform: uppercase; letter-spacing: 0.5pt; text-align: left; padding: 7pt 10pt; }
+  table.lines thead th.num { text-align: right; }
+  table.lines tbody td { padding: 6pt 10pt; border-bottom: 0.75pt solid var(--brand-rule); font-size: 9.5pt; vertical-align: top; }
+  table.lines tbody td.num { text-align: right; white-space: nowrap; }
+  table.lines tbody tr:nth-child(even) td { background: var(--brand-tint); }
+  table.lines tbody tr.total td { font-weight: 700; border-top: 1.25pt solid var(--brand-primary-dark); background: #fff; }
+  .milestone { color: var(--brand-primary-dark); font-weight: 700; }
+
+  .bar { display: inline-block; width: 46pt; height: 5pt; background: var(--brand-rule); vertical-align: middle; margin-right: 5pt; }
+  .bar > i { display: block; height: 5pt; background: var(--brand-primary); }
+  td.share { white-space: nowrap; font-size: 8.5pt; color: var(--brand-muted); }
+  table.lines tbody tr.total td.share { color: var(--brand-ink); }
+
+  .footer { margin-top: 22pt; padding-top: 10pt; border-top: 0.75pt solid var(--brand-rule);
+    font-size: 8.5pt; color: var(--brand-muted); line-height: 1.6; }
+  .empty { color: var(--brand-muted); font-size: 9pt; font-style: italic; padding: 6pt 0 12pt; }
+
+  /* ---------- Print pagination ---------- */
+  table.lines thead { display: table-header-group; }
+  table.lines tbody tr { break-inside: avoid; }
+  .tiles { break-inside: avoid; }
+  .footer { break-inside: avoid; }
+  h2.section { break-after: avoid; }
+</style>
+</head>
+<body>
+<!--
+  Actuals note: datasets/msdyn_actual.xml is filtered to msdyn_transactiontypecode = 192350000 (Cost).
+  msdyn_actual is double-entry - the same work also produces Unbilled Sales / Billed Sales rows - so
+  summing every row would multiply the hours. Revenue is read from the project header
+  (msdyn_actualsales) instead, which is the authoritative figure.
+
+  ProjectOpsEnricher (family "project") supplies effort/schedule/costTotals on each msdyn_project
+  row. It re-checks the Cost transaction type itself, so costTotals.total stays correct even if the
+  dataset filter is ever relaxed, and it reads task dates under either the msdyn_start/msdyn_finish
+  or the msdyn_scheduledstart/msdyn_scheduledend name pair.
+
+  Column names target Project Operations 4.x throughout. PSA 3.x is not supported (end of support
+  31 March 2025), and the columns its upgrade guide moved into the deprecated-components solution
+  are gone from these datasets: msdyn_project.msdyn_scheduledend became msdyn_finish, and
+  msdyn_resourceassignment's msdyn_hours/msdyn_fromdate/msdyn_todate became
+  msdyn_effort/msdyn_start/msdyn_finish.
+-->
+{{#with msdyn_project.0}}
+  <div class="header">
+    <div class="wordmark">Simple<span class="accent">Smooth</span>Safe</div>
+    <div class="doc-title">
+      <span class="banner">PROJECT STATUS</span>
+      <div class="doc-meta">
+        <div>As of <b>{{../todayLong}}</b></div>
+        {{#if [msdyn_salesorderid@name]}}<div>Contract: <b>{{[msdyn_salesorderid@name]}}</b></div>{{/if}}
+        {{#if [msdyn_customer@name]}}<div>Client: <b>{{[msdyn_customer@name]}}</b></div>{{/if}}
+      </div>
+    </div>
+  </div>
+
+  <h1 class="proj">{{msdyn_subject}}</h1>
+  <p class="lede">
+    {{#if [msdyn_projectmanager@name]}}Project manager: {{[msdyn_projectmanager@name]}}. {{/if}}
+    {{#if [msdyn_contractorganizationalunitid@name]}}Contracting unit: {{[msdyn_contractorganizationalunitid@name]}}. {{/if}}
+    {{#if schedule.earliestStart}}Scheduled {{formatDate schedule.earliestStart "MMM d, yyyy"}} &ndash; {{formatDate schedule.latestFinish "MMM d, yyyy"}}.{{/if}}
+    {{#if schedule.isOverdue}}<b>Past the last scheduled finish date and not yet complete.</b>{{/if}}
+  </p>
+
+  <h2 class="section">Summary</h2>
+  <div class="tiles">
+    <div class="tile">
+      <div class="k">Overall Status</div>
+      <div class="v">{{#if [msdyn_overallprojectstatus@formatted]}}{{[msdyn_overallprojectstatus@formatted]}}{{else}}&mdash;{{/if}}</div>
+      <div class="s">{{[statuscode@formatted]}}</div>
+    </div>
+    <div class="tile">
+      <div class="k">Progress</div>
+      <div class="v">{{number msdyn_progress 1}}%</div>
+      <div class="s">{{number effort.actualHours 1}} h actual of {{number effort.plannedHours 1}} h planned</div>
+    </div>
+    <div class="tile">
+      <div class="k">Cost</div>
+      <div class="v">{{currency msdyn_totalactualcost}}</div>
+      <div class="s">of {{currency msdyn_totalplannedcost}} planned</div>
+    </div>
+    <div class="tile">
+      <div class="k">Revenue</div>
+      <div class="v">{{currency msdyn_actualsales}}</div>
+      <div class="s">of {{currency msdyn_plannedsales}} planned</div>
+    </div>
+  </div>
+
+  {{#if msdyn_comments}}
+  <h2 class="section">Status Commentary</h2>
+  <p class="lede">{{msdyn_comments}}</p>
+  {{/if}}
+
+  <h2 class="section">Schedule</h2>
+  {{#if msdyn_projecttask}}
+  <table class="lines">
+    <thead>
+      <tr>
+        <th>Task</th>
+        <th>Start</th>
+        <th>Finish</th>
+        <th class="num">Effort (h)</th>
+        <th class="num">Progress</th>
+      </tr>
+    </thead>
+    <tbody>
+      {{#each msdyn_projecttask}}
+      <tr>
+        <td class="{{#if msdyn_ismilestone}}milestone{{/if}}">
+          {{#if msdyn_ismilestone}}&#9670; {{/if}}{{msdyn_subject}}
+        </td>
+        <td>{{formatDate msdyn_scheduledstart "M/d/yyyy"}}</td>
+        <td>{{formatDate msdyn_scheduledend "M/d/yyyy"}}</td>
+        <td class="num">{{number msdyn_effort 1}}</td>
+        <td class="num"><span class="bar"><i style="width:{{number msdyn_progress 0}}%"></i></span>{{number msdyn_progress 0}}%</td>
+      </tr>
+      {{/each}}
+      <tr class="total">
+        <td colspan="3">Total planned effort ({{number effort.actualHours 1}} h actual,
+          {{#if effort.plannedHours}}{{number effort.varianceHours 1}} h variance{{else}}no plan to compare{{/if}})</td>
+        <td class="num">{{number effort.plannedHours 1}}</td>
+        <td class="num">{{#if effort.plannedHours}}{{number effort.percentComplete 0}}%{{/if}}</td>
+      </tr>
+    </tbody>
+  </table>
+  {{else}}
+  <div class="empty">No project tasks were returned for this project.</div>
+  {{/if}}
+
+  <h2 class="section">Resource Assignments</h2>
+  {{#if msdyn_resourceassignment}}
+  <table class="lines">
+    <thead>
+      <tr>
+        <th>Resource</th>
+        <th class="num">Planned Hours</th>
+        <th class="num">Planned Cost</th>
+        <th class="num">Planned Sales</th>
+      </tr>
+    </thead>
+    <tbody>
+      {{#groupBy msdyn_resourceassignment "msdyn_bookableresourceid@name"}}
+      <tr>
+        <td>{{#if key}}{{key}}{{else}}Unassigned{{/if}}</td>
+        <td class="num">{{number (sum items "msdyn_effort") 1}}</td>
+        <td class="num">{{currency (sum items "msdyn_plannedcost")}}</td>
+        <td class="num">{{currency (sum items "msdyn_plannedsales")}}</td>
+      </tr>
+      {{/groupBy}}
+      <tr class="total">
+        <td>Total</td>
+        <td class="num">{{number (sum msdyn_resourceassignment "msdyn_effort") 1}}</td>
+        <td class="num">{{currency (sum msdyn_resourceassignment "msdyn_plannedcost")}}</td>
+        <td class="num">{{currency (sum msdyn_resourceassignment "msdyn_plannedsales")}}</td>
+      </tr>
+    </tbody>
+  </table>
+  {{else}}
+  <div class="empty">No resource assignments were returned for this project.</div>
+  {{/if}}
+
+  <h2 class="section">Actuals to Date (cost transactions)</h2>
+  {{#if msdyn_actual}}
+  <table class="lines">
+    <thead>
+      <tr>
+        <th>Category</th>
+        <th>Share of cost</th>
+        <th class="num">Quantity</th>
+        <th class="num">Cost</th>
+      </tr>
+    </thead>
+    <tbody>
+      {{#groupBy msdyn_actual "msdyn_transactionclassification@formatted"}}
+      <tr>
+        <td>{{#if key}}{{key}}{{else}}Other{{/if}}</td>
+        <td class="share"><span class="bar"><i style="width:{{pct (sum items "msdyn_amount") ../costTotals.total}}%"></i></span>{{pct (sum items "msdyn_amount") ../costTotals.total}}%</td>
+        <td class="num">{{number (sum items "msdyn_quantity") 1}}</td>
+        <td class="num">{{currency (sum items "msdyn_amount")}}</td>
+      </tr>
+      {{/groupBy}}
+      <tr class="total">
+        <td>Total</td>
+        <td class="share">100%</td>
+        <td class="num">{{number (sum msdyn_actual "msdyn_quantity") 1}}</td>
+        <td class="num">{{currency costTotals.total}}</td>
+      </tr>
+    </tbody>
+  </table>
+  {{else}}
+  <div class="empty">No cost actuals have been posted against this project.</div>
+  {{/if}}
+
+  <div class="footer">
+    <div>Project status report for {{msdyn_subject}}, generated {{../todayLong}}.</div>
+    <div>Figures reflect Dataverse at the time of generation and are for information only.</div>
+  </div>
+
+  <!--
+    Running footer, drawn by Chromium in the @page bottom margin of EVERY page. The <template>
+    contents are inert, so this block never renders as part of the document; PdfRenderer lifts it
+    out by id. It sits inside the enclosing `with` block so it can name its own project —
+    Handlebars has already interpolated by the time Chromium sees it, and pageNumber/totalPages
+    are filled in after that. (Do not write a block expression in this comment: Handlebars does
+    not know what an HTML comment is, and would open a block nothing closes.)
+
+    Chromium renders it in an isolated context: no stylesheet, no --brand-* tokens, and an
+    unstyled block draws at font-size zero. Everything below is therefore inline, font-family
+    included. See docs/usage-and-customization.md, "Running header / footer".
+  -->
+  <template id="pdf-footer">
+    <div style="font-size:7.5pt;font-family:Lato,Arial,Helvetica,sans-serif;color:#666666;width:100%;padding:0 0.6in">
+      <span style="float:left">{{msdyn_subject}}</span>
+      <span style="float:right">Page <span class="pageNumber"></span> of <span class="totalPages"></span></span>
+    </div>
+  </template>
+{{/with}}
+</body>
+</html>

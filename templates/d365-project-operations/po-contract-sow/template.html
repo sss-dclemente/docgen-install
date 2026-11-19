@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Statement of Work</title>
+<style>
+  :root {
+    --brand-primary: #0F6E6E;
+    --brand-primary-dark: #0A5252;
+    --brand-tint: #E6F1F0;
+    --brand-ink: #1A1A1A;
+    --brand-muted: #666666;
+    --brand-rule: #D8E3E2;
+    --font-brand: "Lato", "Helvetica Neue", Arial, "Liberation Sans", sans-serif;
+  }
+  @page { size: Letter; margin: 0.6in 0.6in 0.7in 0.6in; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { font-family: var(--font-brand); font-size: 10pt; color: var(--brand-ink);
+    -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+  .header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 22pt; }
+  .wordmark { font-weight: 900; font-size: 22pt; letter-spacing: -0.5pt; color: var(--brand-primary); }
+  .wordmark .accent { color: var(--brand-primary-dark); }
+  .doc-title { text-align: right; }
+  .doc-title .banner { display: inline-block; background: var(--brand-primary-dark); color: #fff;
+    font-weight: 700; font-size: 13pt; letter-spacing: 1pt; padding: 4pt 14pt; }
+  .doc-meta { margin-top: 8pt; font-size: 9pt; color: var(--brand-muted); line-height: 1.6; }
+  .doc-meta b { color: var(--brand-ink); }
+
+  .parties { display: flex; justify-content: space-between; gap: 24pt; margin-bottom: 20pt; }
+  .party { flex: 1; }
+  .party .label { font-size: 7.5pt; text-transform: uppercase; letter-spacing: 1pt;
+    color: var(--brand-primary); font-weight: 700; margin-bottom: 4pt; }
+  .party .name { font-weight: 700; font-size: 11pt; }
+  .party .addr { color: var(--brand-muted); font-size: 9pt; line-height: 1.5; margin-top: 2pt; }
+
+  h2.section { font-size: 9pt; text-transform: uppercase; letter-spacing: 1pt;
+    color: var(--brand-primary-dark); margin: 18pt 0 6pt; }
+  p.intro { font-size: 9.5pt; line-height: 1.55; margin-bottom: 6pt; }
+
+  table.lines { width: 100%; border-collapse: collapse; margin-bottom: 12pt; }
+  table.lines thead th { background: var(--brand-primary); color: #fff; font-size: 8.5pt;
+    text-transform: uppercase; letter-spacing: 0.5pt; text-align: left; padding: 7pt 10pt; }
+  table.lines thead th.num { text-align: right; }
+  table.lines tbody td { padding: 6pt 10pt; border-bottom: 0.75pt solid var(--brand-rule); font-size: 9.5pt; vertical-align: top; }
+  table.lines tbody td.num { text-align: right; white-space: nowrap; }
+  table.lines tbody tr:nth-child(even) td { background: var(--brand-tint); }
+  table.lines tbody tr.group-head td { background: var(--brand-primary-dark); color: #fff;
+    font-weight: 700; font-size: 8.5pt; text-transform: uppercase; letter-spacing: 0.5pt; }
+  table.lines tbody tr.group-total td { font-weight: 700; border-bottom: 1.25pt solid var(--brand-primary-dark); }
+
+  .projects { margin-bottom: 12pt; }
+  .projects .proj { border-left: 2.5pt solid var(--brand-primary); padding: 4pt 0 4pt 10pt; margin-bottom: 8pt; }
+  .projects .proj .t { font-weight: 700; font-size: 10.5pt; }
+  .projects .proj .m { color: var(--brand-muted); font-size: 9pt; line-height: 1.5; }
+
+  .totals { width: 44%; margin-left: auto; }
+  .totals tr td { padding: 5pt 10pt; font-size: 10pt; }
+  .totals tr td.lbl { color: var(--brand-muted); }
+  .totals tr td.val { text-align: right; white-space: nowrap; }
+  .totals tr.grand td { border-top: 1.5pt solid var(--brand-primary-dark);
+    font-weight: 800; font-size: 12pt; color: var(--brand-primary-dark); padding-top: 8pt; }
+
+  .accept { margin-top: 24pt; border: 0.75pt solid var(--brand-rule); padding: 12pt; }
+  .accept .label { font-size: 7.5pt; text-transform: uppercase; letter-spacing: 1pt;
+    color: var(--brand-primary); font-weight: 700; margin-bottom: 10pt; }
+  .accept .sigrow { display: flex; gap: 24pt; margin-top: 22pt; }
+  .accept .sig { flex: 1; border-top: 0.75pt solid var(--brand-ink); padding-top: 4pt;
+    font-size: 8pt; color: var(--brand-muted); }
+
+  .footer { margin-top: 20pt; padding-top: 10pt; border-top: 0.75pt solid var(--brand-rule);
+    font-size: 8.5pt; color: var(--brand-muted); line-height: 1.6; }
+  .empty { color: var(--brand-muted); font-size: 9pt; font-style: italic; padding: 6pt 0 12pt; }
+
+  /* ---------- Print pagination ---------- */
+  table.lines thead { display: table-header-group; }
+  table.lines tbody tr { break-inside: avoid; }
+  .projects .proj { break-inside: avoid; }
+  .totals { break-inside: avoid; }
+  .accept { break-inside: avoid; }
+  .footer { break-inside: avoid; }
+  h2.section { break-after: avoid; }
+</style>
+</head>
+<body>
+{{#with salesorder.0}}
+  <div class="header">
+    <div class="wordmark">Simple<span class="accent">Smooth</span>Safe</div>
+    <div class="doc-title">
+      <span class="banner">STATEMENT OF WORK</span>
+      <div class="doc-meta">
+        <div>Contract <b>{{ordernumber}}</b></div>
+        <div>Dated: <b>{{formatDate createdon "MMM d, yyyy"}}</b></div>
+        {{#if requestdeliveryby}}<div>Target delivery: <b>{{formatDate requestdeliveryby "MMM d, yyyy"}}</b></div>{{/if}}
+        {{#if [statuscode@formatted]}}<div>Status: <b>{{[statuscode@formatted]}}</b></div>{{/if}}
+      </div>
+    </div>
+  </div>
+
+  <div class="parties">
+    <div class="party">
+      <div class="label">Client</div>
+      <div class="name">{{#if customer.name}}{{customer.name}}{{else}}{{[customerid@name]}}{{/if}}</div>
+      <div class="addr">
+        {{#if customer.number}}Client #{{customer.number}}<br>{{/if}}
+        {{#if billto_line1}}{{billto_line1}}<br>{{/if}}
+        {{#if billto_line2}}{{billto_line2}}<br>{{/if}}
+        {{#if billto_city}}{{billto_city}} {{billto_stateorprovince}} {{billto_postalcode}}<br>{{/if}}
+        {{#if billto_country}}{{billto_country}}{{/if}}
+      </div>
+    </div>
+    <div class="party" style="text-align:right;">
+      <div class="label">Contract</div>
+      <div class="name">{{name}}</div>
+      <div class="addr">
+        {{#if [paymenttermscode@formatted]}}Payment terms: {{[paymenttermscode@formatted]}}<br>{{/if}}
+        {{#if [transactioncurrencyid@name]}}Currency: {{[transactioncurrencyid@name]}}{{/if}}
+      </div>
+    </div>
+  </div>
+
+  {{#if description}}
+  <h2 class="section">Scope of Work</h2>
+  <p class="intro">{{description}}</p>
+  {{/if}}
+
+  <h2 class="section">Projects Covered</h2>
+  {{#if ../msdyn_project}}
+  <div class="projects">
+    {{#each ../msdyn_project}}
+    <div class="proj">
+      <div class="t">{{msdyn_subject}}</div>
+      <div class="m">
+        {{#if msdyn_scheduledstart}}{{formatDate msdyn_scheduledstart "MMM d, yyyy"}} &ndash; {{formatDate msdyn_finish "MMM d, yyyy"}}<br>{{/if}}
+        {{#if [msdyn_projectmanager@name]}}Project manager: {{[msdyn_projectmanager@name]}}<br>{{/if}}
+        {{#if msdyn_description}}{{msdyn_description}}{{/if}}
+      </div>
+    </div>
+    {{/each}}
+  </div>
+  {{else}}
+  <div class="empty">No projects are linked to this contract yet.</div>
+  {{/if}}
+
+  <h2 class="section">Contract Lines</h2>
+  <table class="lines">
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Description</th>
+        <th class="num">Qty</th>
+        <th class="num">Unit Price</th>
+        <th class="num">Tax</th>
+        <th class="num">Amount</th>
+      </tr>
+    </thead>
+    <tbody>
+      {{#each salesorderdetail}}
+      <tr>
+        <td>{{lineitemnumber}}</td>
+        <td>{{#if productdescription}}{{productdescription}}{{else}}&mdash;{{/if}}</td>
+        <td class="num">{{number quantity}}</td>
+        <td class="num">{{currency priceperunit}}</td>
+        <td class="num">{{currency tax}}</td>
+        <td class="num">{{currency extendedamount}}</td>
+      </tr>
+      {{/each}}
+    </tbody>
+  </table>
+
+  <h2 class="section">Contract Line Detail</h2>
+  {{#if msdyn_orderlinetransaction}}
+  <table class="lines">
+    <thead>
+      <tr>
+        <th>Description</th>
+        <th>Project</th>
+        <th>Role / Category</th>
+        <th>Billing</th>
+        <th class="num">Qty</th>
+        <th class="num">Rate</th>
+        <th class="num">Amount</th>
+      </tr>
+    </thead>
+    <tbody>
+      {{#groupBy msdyn_orderlinetransaction "msdyn_transactionclassification@formatted"}}
+      <tr class="group-head"><td colspan="7">{{#if key}}{{key}}{{else}}Other{{/if}}</td></tr>
+        {{#each items}}
+        <tr>
+          <td>{{#if msdyn_description}}{{msdyn_description}}{{else}}&mdash;{{/if}}</td>
+          <td>{{[msdyn_project@name]}}</td>
+          <td>{{#if [msdyn_resourcecategory@name]}}{{[msdyn_resourcecategory@name]}}{{else}}{{[msdyn_transactioncategory@name]}}{{/if}}</td>
+          <td>{{[msdyn_billingtype@formatted]}}</td>
+          <td class="num">{{number msdyn_quantity}}</td>
+          <td class="num">{{currency msdyn_price}}</td>
+          <td class="num">{{currency msdyn_amount}}</td>
+        </tr>
+        {{/each}}
+      <tr class="group-total">
+        <td colspan="4">{{#if key}}{{key}}{{else}}Other{{/if}} subtotal</td>
+        <td class="num">{{number (sum items "msdyn_quantity")}}</td>
+        <td class="num"></td>
+        <td class="num">{{currency (sum items "msdyn_amount")}}</td>
+      </tr>
+      {{/groupBy}}
+    </tbody>
+  </table>
+  {{else}}
+  <div class="empty">No contract line detail is associated with this contract.</div>
+  {{/if}}
+
+  <table class="totals">
+    <tr><td class="lbl">Subtotal</td><td class="val">{{currency totallineitemamount}}</td></tr>
+    <tr><td class="lbl">Discount</td><td class="val">{{currency discountamount}}</td></tr>
+    <tr><td class="lbl">Tax</td><td class="val">{{currency totaltax}}</td></tr>
+    <tr class="grand"><td class="lbl">Contract Value</td><td class="val">{{currency totalamount}}</td></tr>
+  </table>
+
+  <div class="accept">
+    <div class="label">Authorization</div>
+    <div style="font-size:9pt;line-height:1.55;">
+      This Statement of Work incorporates contract {{ordernumber}} and the line detail above.
+      Work is performed under the terms of the governing services agreement between the parties.
+    </div>
+    <div class="sigrow">
+      <div class="sig">Client signature &amp; date</div>
+      <div class="sig">Simple Smooth Safe signature &amp; date</div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <div>Generated {{../todayLong}}.</div>
+  </div>
+{{/with}}
+</body>
+</html>

@@ -1,0 +1,29 @@
+<fetch>
+  <entity name="invoice">
+    <attribute name="invoiceid" />
+    <attribute name="invoicenumber" />
+    <attribute name="name" />
+    <attribute name="createdon" />
+    <attribute name="duedate" />
+    <attribute name="datedelivered" />
+    <attribute name="description" />
+    <attribute name="customerid" />
+    <attribute name="totallineitemamount" />
+    <attribute name="totaldiscountamount" />
+    <attribute name="totaltax" />
+    <attribute name="totalamount" />
+    <attribute name="transactioncurrencyid" />
+    <attribute name="statuscode" />
+    <attribute name="billto_name" />
+    <attribute name="billto_line1" />
+    <attribute name="billto_line2" />
+    <attribute name="billto_line3" />
+    <attribute name="billto_city" />
+    <attribute name="billto_stateorprovince" />
+    <attribute name="billto_postalcode" />
+    <attribute name="billto_country" />
+    <filter type="and">
+      <condition attribute="invoiceid" operator="eq" value="@entityId@" />
+    </filter>
+  </entity>
+</fetch>

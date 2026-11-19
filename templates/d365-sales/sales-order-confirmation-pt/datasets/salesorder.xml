@@ -1,0 +1,54 @@
+<fetch>
+  <entity name="salesorder">
+    <attribute name="salesorderid" />
+    <attribute name="ordernumber" />
+    <attribute name="name" />
+    <attribute name="description" />
+    <attribute name="customerid" />
+    <attribute name="createdon" />
+    <attribute name="submitdate" />
+    <attribute name="requestdeliveryby" />
+    <attribute name="datefulfilled" />
+    <attribute name="paymenttermscode" />
+    <attribute name="shippingmethodcode" />
+    <attribute name="freighttermscode" />
+    <attribute name="prioritycode" />
+    <attribute name="billto_name" />
+    <attribute name="billto_contactname" />
+    <attribute name="billto_line1" />
+    <attribute name="billto_line2" />
+    <attribute name="billto_line3" />
+    <attribute name="billto_city" />
+    <attribute name="billto_stateorprovince" />
+    <attribute name="billto_postalcode" />
+    <attribute name="billto_country" />
+    <attribute name="shipto_name" />
+    <attribute name="shipto_contactname" />
+    <attribute name="shipto_line1" />
+    <attribute name="shipto_line2" />
+    <attribute name="shipto_line3" />
+    <attribute name="shipto_city" />
+    <attribute name="shipto_stateorprovince" />
+    <attribute name="shipto_postalcode" />
+    <attribute name="shipto_country" />
+    <attribute name="totallineitemamount" />
+    <attribute name="totallineitemdiscountamount" />
+    <attribute name="discountamount" />
+    <attribute name="discountpercentage" />
+    <attribute name="totaldiscountamount" />
+    <attribute name="totalamountlessfreight" />
+    <attribute name="freightamount" />
+    <attribute name="totaltax" />
+    <attribute name="totalamount" />
+    <filter type="and">
+      <condition attribute="salesorderid" operator="in">
+        <value>@entityId@</value>
+      </condition>
+    </filter>
+    <link-entity name="transactioncurrency" from="transactioncurrencyid" to="transactioncurrencyid" link-type="outer" alias="tc">
+      <attribute name="isocurrencycode" alias="txcurrency.code" />
+      <attribute name="currencysymbol" alias="txcurrency.symbol" />
+      <attribute name="currencyname" alias="txcurrency.name" />
+    </link-entity>
+  </entity>
+</fetch>

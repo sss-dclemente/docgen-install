@@ -1,0 +1,31 @@
+{
+  "code": "sales-invoice",
+  "name": "D365 Sales - Invoice",
+  "family": "sales",
+  "draft": true,
+  "targetEntity": "invoice",
+  "fileNamePattern": "Invoice_{{invoice.0.invoicenumber}}_{{today}}",
+  "datasets": [
+    {
+      "name": "invoice",
+      "order": 0,
+      "parentDataset": null,
+      "parentKeyField": null,
+      "fetchXmlFile": "datasets/invoice.xml"
+    },
+    {
+      "name": "invoicedetail",
+      "order": 1,
+      "parentDataset": "invoice",
+      "parentKeyField": "invoiceid",
+      "fetchXmlFile": "datasets/invoicedetail.xml"
+    },
+    {
+      "name": "account",
+      "order": 2,
+      "parentDataset": "invoice",
+      "parentKeyField": "customerid",
+      "fetchXmlFile": "datasets/account.xml"
+    }
+  ]
+}

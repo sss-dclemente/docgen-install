@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Customer asset service history</title>
+<style>
+  :root {
+    --brand-primary: #0F6E6E;
+    --brand-primary-dark: #0A5252;
+    --brand-tint: #E6F1F0;
+    --brand-ink: #1A1A1A;
+    --brand-muted: #666666;
+    --brand-rule: #D8E3E2;
+    --font-brand: "Lato", "Helvetica Neue", Arial, "Liberation Sans", sans-serif;
+  }
+  @page { size: Letter; margin: 0.6in 0.6in 0.7in 0.6in; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { font-family: var(--font-brand); font-size: 9.5pt; color: var(--brand-ink);
+    -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 18pt; }
+  .wordmark { font-weight: 900; font-size: 22pt; letter-spacing: -0.5pt; color: var(--brand-primary); }
+  .wordmark .accent { color: var(--brand-primary-dark); }
+  .doc-title { text-align: right; }
+  .doc-title .banner { display: inline-block; background: var(--brand-primary-dark); color: #fff;
+    font-weight: 700; font-size: 13pt; letter-spacing: 1pt; padding: 4pt 14pt; white-space: nowrap; }
+  .doc-title .ref { font-size: 9pt; color: var(--brand-muted); margin-top: 5pt; }
+  .parties { display: flex; gap: 18pt; margin-bottom: 16pt; }
+  .party { flex: 1; }
+  .label { font-size: 7.5pt; text-transform: uppercase; letter-spacing: 1pt;
+    color: var(--brand-primary); font-weight: 700; margin-bottom: 4pt; }
+  .party .name { font-weight: 700; font-size: 11pt; }
+  .party .sub { color: var(--brand-muted); font-size: 8.5pt; line-height: 1.5; margin-top: 2pt; }
+  .facts { width: 100%; border-collapse: collapse; margin-bottom: 16pt; break-inside: avoid; }
+  .facts td { border: 0.75pt solid var(--brand-rule); padding: 5pt 8pt; vertical-align: top; width: 25%; }
+  .facts td .k { font-size: 7.5pt; text-transform: uppercase; letter-spacing: 0.6pt; color: var(--brand-muted); }
+  .facts td .v { font-size: 9.5pt; font-weight: 600; }
+  h2 { font-size: 9pt; text-transform: uppercase; letter-spacing: 1pt; color: var(--brand-primary);
+    border-bottom: 1.5pt solid var(--brand-primary); padding-bottom: 3pt; margin: 16pt 0 7pt; }
+  table.rows { width: 100%; border-collapse: collapse; margin-bottom: 6pt; }
+  table.rows thead { display: table-header-group; }
+  table.rows thead th { background: var(--brand-primary); color: #fff; font-size: 8pt;
+    text-transform: uppercase; letter-spacing: 0.5pt; text-align: left; padding: 5pt 8pt; }
+  table.rows thead th.num { text-align: right; }
+  table.rows tbody tr { break-inside: avoid; }
+  table.rows tbody td { padding: 5pt 8pt; border-bottom: 0.75pt solid var(--brand-rule); font-size: 9pt;
+    vertical-align: top; }
+  table.rows tbody td.num { text-align: right; white-space: nowrap; }
+  table.rows tbody tr:nth-child(even) td { background: var(--brand-tint); }
+  table.rows tfoot td { padding: 5pt 8pt; font-weight: 700; border-top: 1pt solid var(--brand-primary-dark); }
+  table.rows tfoot td.num { text-align: right; white-space: nowrap; }
+  .empty { padding: 8pt; color: var(--brand-muted); font-style: italic; }
+  .sub { color: var(--brand-muted); font-size: 8.5pt; }
+  .footer { margin-top: 20pt; padding-top: 8pt; border-top: 0.75pt solid var(--brand-rule);
+    font-size: 8pt; color: var(--brand-muted); line-height: 1.6; break-inside: avoid; }
+  .page-break { break-before: page; }
+</style>
+</head>
+<body>
+{{#each msdyn_customerasset}}
+  <div class="{{#unless @first}}page-break{{/unless}}">
+
+  <div class="header">
+    <div>
+      <div class="wordmark">Simple<span class="accent">Smooth</span>Safe</div>
+    </div>
+    <div class="doc-title">
+      <span class="banner">ASSET SERVICE HISTORY</span>
+      <div class="ref">{{msdyn_name}} &middot; {{../todayLong}}</div>
+    </div>
+  </div>
+
+  <div class="parties">
+    <div class="party">
+      <div class="label">Asset owner</div>
+      <div class="name">{{#if [msdyn_account@name]}}{{[msdyn_account@name]}}{{else}}&mdash;{{/if}}</div>
+      <div class="sub">
+        {{#if msdyn_assettag}}Asset tag {{msdyn_assettag}}<br>{{/if}}
+        {{#if msdyn_deviceid}}Device ID {{msdyn_deviceid}}{{/if}}
+      </div>
+    </div>
+    <div class="party">
+      <div class="label">Functional location</div>
+      {{#with msdyn_functionallocation.0}}
+      <div class="name">{{msdyn_name}}</div>
+      <div class="sub">
+        {{#if msdyn_addressname}}{{msdyn_addressname}}<br>{{/if}}
+        {{#if msdyn_address1}}{{msdyn_address1}}<br>{{/if}}
+        {{#if msdyn_address2}}{{msdyn_address2}}<br>{{/if}}
+        {{#if msdyn_address3}}{{msdyn_address3}}<br>{{/if}}
+        {{msdyn_city}} {{msdyn_stateorprovince}} {{msdyn_postalcode}}<br>
+        {{#if msdyn_country}}{{msdyn_country}}{{/if}}
+      </div>
+      {{/with}}
+    </div>
+  </div>
+
+  <table class="facts">
+    <tr>
+      <td><div class="k">Asset</div><div class="v">{{msdyn_name}}</div></td>
+      <td><div class="k">Product</div><div class="v">{{#if [msdyn_product@name]}}{{[msdyn_product@name]}}{{else}}&mdash;{{/if}}</div></td>
+      <td><div class="k">Category</div><div class="v">{{#if [msdyn_customerassetcategory@name]}}{{[msdyn_customerassetcategory@name]}}{{else}}&mdash;{{/if}}</div></td>
+      <td><div class="k">Registration</div><div class="v">{{#if [msdyn_registrationstatus@formatted]}}{{[msdyn_registrationstatus@formatted]}}{{else}}&mdash;{{/if}}</div></td>
+    </tr>
+    <tr>
+      <td><div class="k">Parent asset</div><div class="v">{{#if [msdyn_parentasset@name]}}{{[msdyn_parentasset@name]}}{{else}}&mdash;{{/if}}</div></td>
+      <td><div class="k">Top-level asset</div><div class="v">{{#if [msdyn_masterasset@name]}}{{[msdyn_masterasset@name]}}{{else}}&mdash;{{/if}}</div></td>
+      <td><div class="k">Manufactured</div><div class="v">{{formatDate msdyn_manufacturingdate "M/d/yyyy"}}</div></td>
+      <td><div class="k">Registered on</div><div class="v">{{formatDate createdon "M/d/yyyy"}}</div></td>
+    </tr>
+  </table>
+
+  <h2>Work order history</h2>
+  {{#if ../parameters.since}}<p style="margin:-4px 0 8px;color:#555;font-size:9pt;">Work orders created on or after {{formatDate ../parameters.since "MMMM d, yyyy"}}.</p>{{/if}}
+  <table class="rows">
+    <thead>
+      <tr>
+        <th>Work order</th>
+        <th>Type</th>
+        <th>Reported issue</th>
+        <th>Status</th>
+        <th class="num">Scheduled</th>
+        <th class="num">Completed</th>
+        <th class="num">Total</th>
+      </tr>
+    </thead>
+    <tbody>
+      {{#each msdyn_workorder}}
+      <tr>
+        <td>
+          {{msdyn_name}}
+          {{#if msdyn_followuprequired}}<div class="sub">Follow-up required</div>{{/if}}
+        </td>
+        <td>{{#if [msdyn_workordertype@name]}}{{[msdyn_workordertype@name]}}{{else}}&mdash;{{/if}}</td>
+        <td>
+          {{#if [msdyn_primaryincidenttype@name]}}{{[msdyn_primaryincidenttype@name]}}{{else}}&mdash;{{/if}}
+          {{#if msdyn_primaryincidentdescription}}<div class="sub">{{msdyn_primaryincidentdescription}}</div>{{/if}}
+        </td>
+        <td>{{#if [msdyn_systemstatus@formatted]}}{{[msdyn_systemstatus@formatted]}}{{else}}&mdash;{{/if}}</td>
+        <td class="num">{{formatDate msdyn_datewindowstart "M/d/yyyy"}}</td>
+        <td class="num">{{formatDate msdyn_completedon "M/d/yyyy"}}</td>
+        <td class="num">{{currency msdyn_totalamount}}</td>
+      </tr>
+      {{else}}
+      <tr><td class="empty" colspan="7">No work orders recorded against this asset.</td></tr>
+      {{/each}}
+    </tbody>
+    <tfoot>
+      <tr>
+        <td colspan="6">Total billed across all work orders</td>
+        <td class="num">{{currency (sum msdyn_workorder "msdyn_totalamount")}}</td>
+      </tr>
+    </tfoot>
+  </table>
+
+  <div class="footer">
+    <div>Asset {{msdyn_name}} &middot; history generated {{../todayLong}}. Lists work orders whose primary asset is this record; work carried out on child assets appears on those assets' own histories.</div>
+  </div>
+
+  </div>
+{{/each}}
+</body>
+</html>

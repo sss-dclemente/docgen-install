@@ -1,0 +1,19 @@
+<fetch>
+  <entity name="msdyn_projecttask">
+    <attribute name="msdyn_projecttaskid" />
+    <attribute name="msdyn_project" alias="msdyn_projectid" />
+    <attribute name="msdyn_subject" />
+    <attribute name="msdyn_description" />
+    <attribute name="msdyn_parenttask" />
+    <attribute name="msdyn_projectbucket" />
+    <attribute name="msdyn_scheduledstart" />
+    <attribute name="msdyn_scheduledend" />
+    <attribute name="msdyn_effort" />
+    <attribute name="msdyn_progress" />
+    <attribute name="msdyn_ismilestone" />
+    <order attribute="msdyn_scheduledstart" />
+    <filter type="and">
+      <condition attribute="msdyn_project" operator="eq" value="@entityId@" />
+    </filter>
+  </entity>
+</fetch>

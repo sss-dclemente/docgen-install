@@ -1,0 +1,126 @@
+{
+  "opportunity": [
+    {
+      "opportunityid": "9c4f5d43-7eab-4f6d-8a54-3d8b4e5f6a01",
+      "name": "Field sales mobility rollout",
+      "description": "Replace paper order pads with rugged tablets running the field sales app.",
+      "customerid": "6e2b0a53-4d5e-4f80-9b92-3d4e5f6a7b04",
+      "customerid@name": "Adventure Works Cycles",
+      "parentaccountid": "6e2b0a53-4d5e-4f80-9b92-3d4e5f6a7b04",
+      "parentaccountid@name": "Adventure Works Cycles",
+      "createdon": "2026-10-14T09:30:00Z",
+      "createdon@formatted": "10/14/2026 9:30 AM",
+      "estimatedclosedate": "2026-12-18T00:00:00",
+      "finaldecisiondate": "2026-12-11T00:00:00",
+      "estimatedvalue": 142260.0,
+      "budgetamount": 150000.0,
+      "closeprobability": 65,
+      "currentsituation": "120 field reps write orders on paper; orders reach the ERP 2-3 days later and about 4% need re-keying.",
+      "customerneed": "Same-day order capture with live stock and pricing, usable outdoors and offline.",
+      "proposedsolution": "Rugged LTE tablets managed centrally, the field sales app pre-installed, and a three-day train-the-trainer programme.",
+      "qualificationcomments": "Budget approved by the CFO in October.",
+      "quotecomments": "Pricing held until the estimated close date; hardware lead time is four weeks from order.",
+      "stepname": "3-Propose",
+      "salesstage": 2,
+      "salesstage@formatted": "Propose",
+      "opportunityratingcode": 1,
+      "opportunityratingcode@formatted": "Hot",
+      "purchasetimeframe": 1,
+      "purchasetimeframe@formatted": "This Quarter",
+      "purchaseprocess": 1,
+      "purchaseprocess@formatted": "Committee",
+      "timeline": 2,
+      "timeline@formatted": "This Quarter",
+      "totallineitemamount": 142260.0,
+      "totallineitemdiscountamount": 6900.0,
+      "discountamount": 0.0,
+      "discountpercentage": 0,
+      "totaldiscountamount": 6900.0,
+      "totalamountlessfreight": 142260.0,
+      "freightamount": 0.0,
+      "totaltax": 0.0,
+      "totalamount": 142260.0,
+      "txcurrency": {
+        "code": "USD",
+        "symbol": "$",
+        "name": "US Dollar"
+      },
+      "shipToAddress": null,
+      "billToAddress": null,
+      "opportunityproduct": [
+        {
+          "opportunityproductid": "9c4f5d43-7eab-4f6d-8a54-3d8b4e5f6b01",
+          "opportunityid": "9c4f5d43-7eab-4f6d-8a54-3d8b4e5f6a01",
+          "lineitemnumber": 1,
+          "opportunityid@name": "Field sales mobility rollout",
+          "productname": "Rugged tablet T10 with LTE",
+          "productdescription": "10.1\" IP65 tablet, 3-year warranty",
+          "description": "Volume pricing for 120+ units.",
+          "quantity": 120.0,
+          "uomid": "9a1b2c3d-0000-4000-8000-000000000101",
+          "uomid@name": "Each",
+          "priceperunit": 1150.0,
+          "manualdiscountamount": 6900.0,
+          "baseamount": 138000.0,
+          "tax": 0.0,
+          "extendedamount": 131100.0
+        },
+        {
+          "opportunityproductid": "9c4f5d43-7eab-4f6d-8a54-3d8b4e5f6b02",
+          "opportunityid": "9c4f5d43-7eab-4f6d-8a54-3d8b4e5f6a01",
+          "lineitemnumber": 2,
+          "opportunityid@name": "Field sales mobility rollout",
+          "productname": "Mobile device management licence",
+          "productdescription": "Per device, annual",
+          "quantity": 120.0,
+          "uomid": "9a1b2c3d-0000-4000-8000-000000000103",
+          "uomid@name": "Year",
+          "priceperunit": 48.0,
+          "manualdiscountamount": 0.0,
+          "baseamount": 5760.0,
+          "tax": 0.0,
+          "extendedamount": 5760.0
+        },
+        {
+          "opportunityproductid": "9c4f5d43-7eab-4f6d-8a54-3d8b4e5f6b03",
+          "opportunityid": "9c4f5d43-7eab-4f6d-8a54-3d8b4e5f6a01",
+          "lineitemnumber": 3,
+          "opportunityid@name": "Field sales mobility rollout",
+          "productname": "Deployment and training workshop",
+          "quantity": 3.0,
+          "uomid": "9a1b2c3d-0000-4000-8000-000000000107",
+          "uomid@name": "Day",
+          "priceperunit": 1800.0,
+          "manualdiscountamount": 0.0,
+          "baseamount": 5400.0,
+          "tax": 0.0,
+          "extendedamount": 5400.0
+        }
+      ],
+      "account": [
+        {
+          "parentaccountid": "6e2b0a53-4d5e-4f80-9b92-3d4e5f6a7b04",
+          "name": "Adventure Works Cycles",
+          "accountnumber": "ADV-30551",
+          "telephone1": "+1 206 555 0188",
+          "emailaddress1": "purchasing@adventure-works.example",
+          "address1_composite": "8 Lakeview Plaza\r\nSeattle, WA 98101\r\nUnited States",
+          "primarycontact": {
+            "fullname": "Sam Okafor",
+            "jobtitle": "VP Sales Operations",
+            "email": "sam.okafor@adventure-works.example"
+          }
+        }
+      ],
+      "totals": {
+        "lineSubtotal": 142260.0,
+        "lineCount": 3,
+        "totalQuantity": 243.0,
+        "effectiveTotal": 142260.0
+      },
+      "expiry": null
+    }
+  ],
+  "today": "2026-11-16",
+  "todayLong": "November 16, 2026"
+}

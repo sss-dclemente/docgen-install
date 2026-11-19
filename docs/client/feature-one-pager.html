@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SSS DocGen Feature Set</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700;900&display=swap" rel="stylesheet">
+<style>
+/* SSS two-layer tokens (same block as docs/roadmap.html in this repo). Layer 1 = raw palette,
+   Layer 2 = roles; components use Layer 2 only. */
+:root {
+  --sss-teal: #0f766e; --sss-teal-dark: #115e59; --sss-teal-light: #ccfbf1;
+  --sss-slate-950: #0b1220; --sss-slate-900: #0f172a; --sss-slate-800: #1e293b;
+  --sss-slate-700: #334155; --sss-slate-500: #64748b; --sss-slate-400: #94a3b8;
+  --sss-slate-300: #cbd5e1; --sss-slate-200: #e2e8f0; --sss-slate-100: #f1f5f9;
+  --sss-white: #ffffff;
+  --sss-success-bg: #dcfce7; --sss-success-fg: #166534;
+  --sss-warning-bg: #fef3c7; --sss-warning-fg: #92400e;
+  --sss-danger-bg: #fee2e2;  --sss-danger-fg: #991b1b;
+  --sss-info-bg: #e0f2fe;    --sss-info-fg: #075985;
+
+  --bg: var(--sss-slate-100); --bg-card: var(--sss-white); --bg-subtle: var(--sss-slate-100);
+  --fg-primary: var(--sss-slate-900); --fg-body: var(--sss-slate-700); --fg-muted: var(--sss-slate-500);
+  --accent: var(--sss-teal); --accent-strong: var(--sss-teal-dark); --accent-soft: var(--sss-teal-light);
+  --on-accent: var(--sss-white); --border-color: var(--sss-slate-200);
+  --done-bg: var(--sss-success-bg); --done-fg: var(--sss-success-fg);
+  --warn-bg: var(--sss-warning-bg); --warn-fg: var(--sss-warning-fg);
+  --risk-bg: var(--sss-danger-bg);  --risk-fg: var(--sss-danger-fg);
+  --now-bg: var(--sss-info-bg);     --now-fg: var(--sss-info-fg);
+
+  --font-sans: "Lato", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, "Cascadia Code", monospace;
+  --fs-display: 2rem; --fs-h2: 1.25rem; --fs-h3: 1rem; --fs-body: 0.9375rem;
+  --fs-small: 0.8125rem; --fs-micro: 0.75rem;
+  --fw-light: 300; --fw-regular: 400; --fw-bold: 700; --fw-black: 900;
+  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-6: 24px; --s-8: 32px; --s-12: 48px;
+  --radius-sm: 4px; --radius-md: 8px; --radius-lg: 12px; --radius-pill: 999px;
+  --shadow-xs: 0 1px 2px rgb(15 23 42 / 0.06);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: var(--sss-slate-950); --bg-card: var(--sss-slate-900); --bg-subtle: var(--sss-slate-800);
+    --fg-primary: var(--sss-slate-100); --fg-body: var(--sss-slate-300); --fg-muted: var(--sss-slate-400);
+    --accent: var(--sss-teal-light); --accent-soft: var(--sss-slate-800); --border-color: var(--sss-slate-800);
+  }
+}
+:root[data-theme="dark"] {
+  --bg: var(--sss-slate-950); --bg-card: var(--sss-slate-900); --bg-subtle: var(--sss-slate-800);
+  --fg-primary: var(--sss-slate-100); --fg-body: var(--sss-slate-300); --fg-muted: var(--sss-slate-400);
+  --accent: var(--sss-teal-light); --accent-soft: var(--sss-slate-800); --border-color: var(--sss-slate-800);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--bg); color: var(--fg-body); font: var(--fw-regular) var(--fs-body)/1.5 var(--font-sans); }
+h1, h2, h3 { color: var(--fg-primary); line-height: 1.2; }
+h2 { font-size: var(--fs-h2); font-weight: var(--fw-black); margin-bottom: var(--s-3); }
+h3 { font-size: var(--fs-h3); font-weight: var(--fw-bold); margin-bottom: var(--s-2); }
+code { font-family: var(--font-mono); font-size: var(--fs-small); overflow-wrap: anywhere; }
+main > *, .cols > *, .timeline > *, .kpis > * { min-width: 0; }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 var(--s-4); }
+
+.masthead { background: var(--accent-strong); color: var(--on-accent); padding: var(--s-8) 0 var(--s-6); }
+.eyebrow { font-size: var(--fs-micro); font-weight: var(--fw-bold); letter-spacing: 0.14em; text-transform: uppercase; color: var(--sss-teal-light); }
+.masthead h1 { color: var(--on-accent); font-size: var(--fs-display); font-weight: var(--fw-black); margin: var(--s-2) 0; }
+.northstar { font-size: var(--fs-h3); font-weight: var(--fw-light); max-width: 760px; color: var(--sss-teal-light); }
+.northstar strong { color: var(--on-accent); font-weight: var(--fw-bold); }
+.meta { display: flex; flex-wrap: wrap; gap: var(--s-4); margin-top: var(--s-4); font-size: var(--fs-small); color: var(--sss-teal-light); }
+
+main { padding: var(--s-6) 0 var(--s-12); display: grid; gap: var(--s-8); }
+.card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: var(--s-6); box-shadow: var(--shadow-xs); }
+
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: var(--s-3); }
+.kpi { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: var(--s-4); }
+.kpi .v { font-size: var(--fs-h2); font-weight: var(--fw-black); color: var(--fg-primary); }
+.kpi .l { font-size: var(--fs-micro); color: var(--fg-muted); }
+
+.timeline { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--s-3); }
+.phase { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: var(--s-4); display: flex; flex-direction: column; gap: var(--s-2); }
+.phase.current { border: 2px solid var(--accent); }
+.phase .when { font-size: var(--fs-micro); font-weight: var(--fw-bold); color: var(--accent); letter-spacing: 0.08em; text-transform: uppercase; }
+.phase .gate { font-size: var(--fs-small); background: var(--bg-subtle); border-radius: var(--radius-md); padding: var(--s-2) var(--s-3); }
+.phase .gate b { color: var(--fg-primary); }
+.phase ul { padding-left: var(--s-4); font-size: var(--fs-small); display: grid; gap: var(--s-1); }
+
+.pill { display: inline-block; font-size: var(--fs-micro); font-weight: var(--fw-bold); border-radius: var(--radius-pill); padding: 0 var(--s-2); white-space: nowrap; }
+.done { background: var(--done-bg); color: var(--done-fg); }
+.now  { background: var(--now-bg);  color: var(--now-fg); }
+.next { background: var(--bg-subtle); color: var(--fg-muted); }
+.warn { background: var(--warn-bg); color: var(--warn-fg); }
+.risk { background: var(--risk-bg); color: var(--risk-fg); }
+
+.table-scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: var(--fs-small); }
+th { text-align: left; color: var(--fg-muted); font-weight: var(--fw-bold); font-size: var(--fs-micro); text-transform: uppercase; letter-spacing: 0.06em; border-bottom: 1px solid var(--border-color); padding: var(--s-2); }
+td { border-bottom: 1px solid var(--border-color); padding: var(--s-2); vertical-align: top; }
+td:first-child { white-space: nowrap; }
+
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-6); }
+.list { padding-left: var(--s-4); display: grid; gap: var(--s-2); font-size: var(--fs-small); }
+.caption { font-size: var(--fs-micro); color: var(--fg-muted); margin-top: var(--s-3); }
+footer { font-size: var(--fs-micro); color: var(--fg-muted); padding-bottom: var(--s-8); }
+
+@media (max-width: 900px) { .timeline { grid-template-columns: 1fr 1fr; } .cols { grid-template-columns: 1fr; } }
+@media (max-width: 560px) { .timeline { grid-template-columns: 1fr; } }
+@media print { .masthead { -webkit-print-color-adjust: exact; print-color-adjust: exact; } .card, .phase { break-inside: avoid; } }
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="eyebrow">Simple Smooth Safe · SSS DocGen</div>
+    <h1>Documents from Dataverse data, generated in your own tenant</h1>
+    <p class="northstar">Invoices, statements and reports rendered to PDF from live Dynamics 365 / Dataverse data — <strong>one custom API, callable from the app, Power Automate, Code Apps and Power Pages.</strong></p>
+    <div class="meta">
+      <span>Feature set as of solution 1.0.0.8</span>
+      <span>Planned items are not commitments until released</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section>
+    <h2>Why teams pick it</h2>
+    <div class="kpis">
+      <div class="kpi"><div class="v">Your tenant</div><div class="l">the engine runs in your Azure, next to your Dataverse</div></div>
+      <div class="kpi"><div class="v">5,000-row pages</div><div class="l">deep parent/child data trees — no 100-related-record cap as in native Word templates</div></div>
+      <div class="kpi"><div class="v">Per tenant</div><div class="l">licensed per tenant, not per user — 300 users cost the same as 30. Transparent, public pricing.</div></div>
+      <div class="kpi"><div class="v">Tested logic</div><div class="l">totals, aging and credit balance computed in server code, not in the template</div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>What it does today</h2>
+    <div class="timeline">
+      <article class="phase">
+        <div class="when">Templates</div>
+        <h3>HTML + Handlebars</h3>
+        <ul>
+          <li>Rendered to PDF by Chromium</li>
+          <li>Tagged PDF, so the structure is accessible</li>
+          <li>Page size and margins via <code>@page</code> — A4 and landscape</li>
+          <li>Running header and footer</li>
+          <li>Helpers: currency, number, date, QR codes, markdown, group-by, sum, percent</li>
+        </ul>
+      </article>
+      <article class="phase">
+        <div class="when">Data</div>
+        <h3>FetchXML datasets</h3>
+        <ul>
+          <li>Parallel datasets build one parent/child JSON tree</li>
+          <li>Runtime parameters on every call</li>
+          <li>Server-side enrichers: totals, amount due, aging buckets, credit balance, bill-to address</li>
+          <li>Templates and datasets are configuration rows, seeded per environment</li>
+        </ul>
+      </article>
+      <article class="phase">
+        <div class="when">Outputs &amp; delivery</div>
+        <h3>PDF, HTML or data</h3>
+        <ul>
+          <li>Outputs: PDF, HTML, JSON data</li>
+          <li>Attach as a note on the record</li>
+          <li>Draft e-mail with the attachment</li>
+        </ul>
+      </article>
+      <article class="phase">
+        <div class="when">Entry points</div>
+        <h3>One custom API</h3>
+        <ul>
+          <li><code>sss_GenerateDocument</code> from the model-driven app, Power Automate, Code Apps and Power Pages</li>
+          <li>Generate button on the invoice form</li>
+          <li>Template configuration page in the app</li>
+          <li>Usage reporting through <code>sss_GetDocGenUsage</code></li>
+        </ul>
+      </article>
+    </div>
+  </section>
+
+  <section class="cols">
+    <div class="card">
+      <h2>On the roadmap</h2>
+      <ul class="list">
+        <li>An editable Word copy of a generated document</li>
+        <li>PDF watermark, password and permissions, merge into one package</li>
+        <li>SharePoint delivery; send the e-mail, not only draft it</li>
+        <li>Bulk and scheduled generation as a Power Automate pattern</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h2>Template library</h2>
+      <p>A fully migrated reference template plus starter sets for six product lines: Practice Pro 365, Unit4 PSA / PSA Hub, and Dynamics 365 Sales, Customer Service, Field Service and Project Operations.</p>
+      <p class="caption">Ask which templates are production-ready for your product line before scoping. Excel export, a Generate button on every table, and e-signature are not in the current release plan.</p>
+    </div>
+  </section>
+
+  <footer>
+    SSS DocGen by Simple Smooth Safe. Feature set as of solution 1.0.0.8; roadmap items may change before release.
+  </footer>
+</main>
+</body>
+</html>

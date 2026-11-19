@@ -1,0 +1,28 @@
+<fetch>
+  <entity name="msdyn_orderlinetransaction">
+    <attribute name="msdyn_orderlinetransactionid" />
+    <attribute name="msdyn_salescontract" alias="salesorderid" />
+    <attribute name="msdyn_salescontractlineid" />
+    <attribute name="msdyn_description" />
+    <attribute name="msdyn_transactionclassification" />
+    <attribute name="msdyn_transactioncategory" />
+    <attribute name="msdyn_billingtype" />
+    <attribute name="msdyn_bookableresource" />
+    <attribute name="msdyn_resourcecategory" />
+    <attribute name="msdyn_project" />
+    <attribute name="msdyn_task" />
+    <attribute name="msdyn_quantity" />
+    <attribute name="msdyn_unit" />
+    <attribute name="msdyn_price" />
+    <attribute name="msdyn_amount" />
+    <attribute name="msdyn_tax" />
+    <attribute name="msdyn_amount_after_tax" />
+    <attribute name="msdyn_startdatetime" />
+    <attribute name="msdyn_enddatetime" />
+    <order attribute="msdyn_transactionclassification" />
+    <order attribute="msdyn_startdatetime" />
+    <filter type="and">
+      <condition attribute="msdyn_salescontract" operator="eq" value="@entityId@" />
+    </filter>
+  </entity>
+</fetch>

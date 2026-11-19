@@ -1,0 +1,17 @@
+<fetch>
+  <entity name="annotation">
+    <attribute name="annotationid" />
+    <attribute name="objectid" alias="incidentid" />
+    <attribute name="subject" />
+    <attribute name="notetext" />
+    <attribute name="isdocument" />
+    <attribute name="filename" />
+    <attribute name="filesize" />
+    <attribute name="createdby" />
+    <attribute name="createdon" />
+    <order attribute="createdon" descending="false" />
+    <filter type="and">
+      <condition attribute="objectid" operator="eq" value="@entityId@" />
+    </filter>
+  </entity>
+</fetch>

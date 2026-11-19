@@ -1,0 +1,13 @@
+<fetch>
+  <entity name="account">
+    <attribute name="accountid" />
+    <attribute name="name" />
+    <attribute name="accountnumber" />
+    <attribute name="address1_composite" />
+    <filter type="and">
+      <condition attribute="accountid" operator="in">
+        <value>@entityId@</value>
+      </condition>
+    </filter>
+  </entity>
+</fetch>

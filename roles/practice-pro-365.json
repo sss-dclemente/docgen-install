@@ -1,0 +1,111 @@
+{
+  "role": "SSS DocGen API",
+  "description": "DocGen RENDER application-user role for the Practice Pro 365 (ts_*) model. Assign to the runtime Dataverse identity — the container app's application user and the plugin. Read-only over configuration: it carries Read on sss_documenttemplate/sss_templatedataset and no Create, Write, Delete or AppendTo on either, because the rendering service only ever reads them (TemplateStore.cs) and the plugin never touches them at all. Template CRUD lives in the separate 'SSS DocGen Seed' role (roles/docgen-seed.json), assigned to the seeding identity. ts_* privilege names are resolved from the target environment metadata at apply time (never hand-typed - casing varies; a misspelled name is silently not granted).",
+  "privileges": [
+    "prvAppendActivity",
+    "prvAppendNote",
+    "prvAppendToAccount",
+    "prvAppendToActivity",
+    "prvAppendToAsyncOperation",
+    "prvAppendToNewProcess",
+    "prvAppendToNote",
+    "prvAppendToTranslationProcess",
+    "prvAppendToWorkflow",
+    "prvAppendToWorkflowSession",
+    "prvCreateActivity",
+    "prvCreateNote",
+    "prvCreateSharePointData",
+    "prvReadAccount",
+    "prvReadActivity",
+    "prvReadAppConfigMaster",
+    "prvReadAppModule",
+    "prvReadAsyncOperation",
+    "prvReadAttribute",
+    "prvReadAttributeMap",
+    "prvReadBusinessUnit",
+    "prvReadComplexControl",
+    "prvReadContact",
+    "prvReadCustomization",
+    "prvReadEntity",
+    "prvReadEntityKey",
+    "prvReadEntityMap",
+    "prvReadHierarchyRule",
+    "prvReadNewProcess",
+    "prvReadNote",
+    "prvReadOptionSet",
+    "prvReadOrganization",
+    "prvReadPluginAssembly",
+    "prvReadPluginType",
+    "prvReadQuery",
+    "prvReadRelationship",
+    "prvReadReport",
+    "prvReadRole",
+    "prvReadSavedQueryVisualizations",
+    "prvReadSdkMessage",
+    "prvReadSdkMessageProcessingStepImage",
+    "prvReadSharePointData",
+    "prvReadSharePointDocument",
+    "prvReadSystemApplicationMetadata",
+    "prvReadSystemForm",
+    "prvReadTeam",
+    "prvReadTraceLog",
+    "prvReadTransactionCurrency",
+    "prvReadTranslationProcess",
+    "prvReadUser",
+    "prvReadUserApplicationMetadata",
+    "prvReadUserEntityUISettings",
+    "prvReadUserQuery",
+    "prvReadUserSettings",
+    "prvReadWebResource",
+    "prvReadWorkflow",
+    "prvReadWorkflowSession",
+    "prvReadsss_docgenlicense",
+    "prvReadsss_documenttemplate",
+    "prvReadsss_remittance",
+    "prvReadsss_templatedataset",
+    "prvWriteActivity",
+    "prvWriteSharePointData"
+  ],
+  "tables": {
+    "ts_invoice": [
+      "Read",
+      "AppendTo"
+    ],
+    "ts_invoiceitem": [
+      "Read"
+    ],
+    "ts_invoiceitemsummary": [
+      "Read"
+    ],
+    "ts_engagement": [
+      "Read"
+    ],
+    "ts_engagementtask": [
+      "Read"
+    ],
+    "ts_serviceline": [
+      "Read"
+    ],
+    "ts_paymentterm": [
+      "Read"
+    ],
+    "ts_staff": [
+      "Read"
+    ],
+    "ts_timeentry": [
+      "Read"
+    ],
+    "ts_expenseentry": [
+      "Read"
+    ],
+    "ts_expensecategory": [
+      "Read"
+    ],
+    "ts_artransaction": [
+      "Read"
+    ],
+    "ts_arbatch": [
+      "Read"
+    ]
+  }
+}

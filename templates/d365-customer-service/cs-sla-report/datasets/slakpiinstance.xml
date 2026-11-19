@@ -1,0 +1,24 @@
+<fetch>
+  <entity name="slakpiinstance">
+    <attribute name="slakpiinstanceid" />
+    <attribute name="regarding" alias="incidentid" />
+    <attribute name="name" />
+    <attribute name="status" />
+    <attribute name="applicablefromvalue" />
+    <attribute name="warningtime" />
+    <attribute name="failuretime" />
+    <attribute name="computedwarningtime" />
+    <attribute name="computedfailuretime" />
+    <attribute name="succeededon" />
+    <attribute name="elapsedtime" />
+    <attribute name="pausedon" />
+    <attribute name="lastresumetime" />
+    <attribute name="warningtimereached" />
+    <attribute name="terminalstatereached" />
+    <attribute name="terminalstatetime" />
+    <order attribute="applicablefromvalue" descending="false" />
+    <filter type="and">
+      <condition attribute="regarding" operator="eq" value="@entityId@" />
+    </filter>
+  </entity>
+</fetch>

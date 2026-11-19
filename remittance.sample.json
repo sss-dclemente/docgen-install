@@ -1,0 +1,13 @@
+[
+  {
+    "name": "default",
+    "onlineUrl": "https://example.com/pay-your-bill-online",
+    "checkPayee": "Example Firm LLP",
+    "checkAddress": ["P.O. Box 00000", "Example City, ST 00000"],
+    "bankName": "Example Bank",
+    "bankAddress": "1 Example Street, Example City, ST 00000",
+    "aba": "000000000",
+    "acct": "000000000",
+    "phone": "(000) 000-0000"
+  }
+]

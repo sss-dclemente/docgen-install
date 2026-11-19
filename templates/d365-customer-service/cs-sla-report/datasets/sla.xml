@@ -1,0 +1,21 @@
+<fetch>
+  <entity name="sla">
+    <attribute name="slaid" />
+    <attribute name="name" />
+    <attribute name="description" />
+    <attribute name="slatype" />
+    <attribute name="applicablefrom" />
+    <attribute name="businesshoursid" />
+    <attribute name="objecttypecode" />
+    <attribute name="allowpauseresume" />
+    <attribute name="isdefault" />
+    <attribute name="statecode" />
+    <attribute name="statuscode" />
+    <link-entity name="incident" from="slaid" to="slaid" link-type="inner" alias="case">
+      <attribute name="incidentid" alias="incidentid" />
+      <filter type="and">
+        <condition attribute="incidentid" operator="eq" value="@entityId@" />
+      </filter>
+    </link-entity>
+  </entity>
+</fetch>

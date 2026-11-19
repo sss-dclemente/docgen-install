@@ -1,0 +1,38 @@
+{
+  "code": "fs-agreement-schedule",
+  "name": "Field Service - Agreement Schedule",
+  "family": "workorder",
+  "draft": true,
+  "targetEntity": "msdyn_agreement",
+  "fileNamePattern": "Agreement_{{msdyn_agreement.0.msdyn_name}}_{{today}}",
+  "datasets": [
+    {
+      "name": "msdyn_agreement",
+      "order": 0,
+      "parentDataset": null,
+      "parentKeyField": null,
+      "fetchXmlFile": "datasets/msdyn_agreement.xml"
+    },
+    {
+      "name": "account",
+      "order": 1,
+      "parentDataset": "msdyn_agreement",
+      "parentKeyField": "msdyn_agreementid",
+      "fetchXmlFile": "datasets/account.xml"
+    },
+    {
+      "name": "msdyn_agreementbookingincident",
+      "order": 2,
+      "parentDataset": "msdyn_agreement",
+      "parentKeyField": "msdyn_agreementid",
+      "fetchXmlFile": "datasets/msdyn_agreementbookingincident.xml"
+    },
+    {
+      "name": "msdyn_agreementbookingservice",
+      "order": 3,
+      "parentDataset": "msdyn_agreement",
+      "parentKeyField": "msdyn_agreementid",
+      "fetchXmlFile": "datasets/msdyn_agreementbookingservice.xml"
+    }
+  ]
+}

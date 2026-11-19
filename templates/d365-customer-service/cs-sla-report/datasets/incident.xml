@@ -1,0 +1,29 @@
+<fetch>
+  <entity name="incident">
+    <attribute name="incidentid" />
+    <attribute name="ticketnumber" />
+    <attribute name="title" />
+    <attribute name="customerid" />
+    <attribute name="prioritycode" />
+    <attribute name="severitycode" />
+    <attribute name="statecode" />
+    <attribute name="statuscode" />
+    <attribute name="ownerid" />
+    <attribute name="slaid" />
+    <attribute name="slainvokedid" />
+    <attribute name="entitlementid" />
+    <attribute name="responseby" />
+    <attribute name="resolveby" />
+    <attribute name="firstresponsesent" />
+    <attribute name="firstresponseslastatus" />
+    <attribute name="resolvebyslastatus" />
+    <attribute name="isescalated" />
+    <attribute name="escalatedon" />
+    <attribute name="onholdtime" />
+    <attribute name="createdon" />
+    <attribute name="modifiedon" />
+    <filter type="and">
+      <condition attribute="incidentid" operator="eq" value="@entityId@" />
+    </filter>
+  </entity>
+</fetch>

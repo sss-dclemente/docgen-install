@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Invoice summary</title>
+<style>
+  :root {
+    --brand-primary: #0F6E6E;
+    --brand-primary-dark: #0A5252;
+    --brand-tint: #E6F1F0;
+    --brand-ink: #1A1A1A;
+    --brand-muted: #666666;
+    --brand-rule: #D8E3E2;
+    --font-brand: "Lato", "Helvetica Neue", Arial, "Liberation Sans", sans-serif;
+  }
+  @page { size: Letter; margin: 0.6in 0.6in 0.7in 0.6in; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { font-family: var(--font-brand); font-size: 10pt; color: var(--brand-ink);
+    -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 24pt; }
+  .wordmark { font-weight: 900; font-size: 22pt; letter-spacing: -0.5pt; color: var(--brand-primary); }
+  .wordmark .accent { color: var(--brand-primary-dark); }
+  .issuer { font-size: 8.5pt; color: var(--brand-muted); margin-top: 3pt; }
+  .doc-title { text-align: right; }
+  .doc-title .banner { display: inline-block; background: var(--brand-primary-dark); color: #fff;
+    font-weight: 700; font-size: 14pt; letter-spacing: 1pt; padding: 4pt 14pt; }
+  .doc-meta { margin-top: 8pt; font-size: 9pt; color: var(--brand-muted); line-height: 1.6; }
+  .doc-meta b { color: var(--brand-ink); }
+  .parties { display: flex; justify-content: space-between; gap: 24pt; margin-bottom: 24pt; }
+  .party .label { font-size: 7.5pt; text-transform: uppercase; letter-spacing: 1pt;
+    color: var(--brand-primary); font-weight: 700; margin-bottom: 4pt; }
+  .party .name { font-weight: 700; font-size: 11pt; }
+  .party .sub { color: var(--brand-muted); font-size: 9pt; margin-top: 2pt; }
+  .summary-line { background: var(--brand-tint); border-left: 4pt solid var(--brand-primary);
+    padding: 14pt 16pt; border-radius: 6pt; font-size: 10.5pt; margin-bottom: 20pt; }
+  .totals { width: 52%; margin-left: auto; }
+  .totals tr td { padding: 6pt 12pt; font-size: 10.5pt; }
+  .totals tr td.lbl { color: var(--brand-muted); }
+  .totals tr td.val { text-align: right; white-space: nowrap; }
+  .totals tr.grand td { border-top: 2pt solid var(--brand-primary-dark);
+    font-weight: 800; font-size: 14pt; color: var(--brand-primary-dark); padding-top: 10pt; }
+  .footer { margin-top: 30pt; padding-top: 10pt; border-top: 0.75pt solid var(--brand-rule);
+    font-size: 8.5pt; color: var(--brand-muted); line-height: 1.6; }
+  .footer .due { color: var(--brand-primary-dark); font-weight: 700; }
+</style>
+</head>
+<body>
+{{#with invoice.0}}
+  <div class="header">
+    <div>
+      <div class="wordmark">Simple<span class="accent">Smooth</span>Safe</div>
+      
+    </div>
+    <div class="doc-title">
+      <span class="banner">INVOICE</span>
+      <div class="doc-meta">
+        <div><b>{{invoicenumber}}</b></div>
+        <div>Invoice date: <b>{{formatDate createdon "MMM d, yyyy"}}</b></div>
+        <div>Due date: <b>{{formatDate duedate "MMM d, yyyy"}}</b></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="parties">
+    <div class="party">
+      <div class="label">Bill To</div>
+      <div class="name">{{customer.name}}</div>
+    </div>
+    <div class="party" style="text-align:right;">
+      <div class="label">Project</div>
+      <div class="name">{{project.name}}</div>
+      <div class="sub">
+        {{#if project.number}}Project #{{project.number}}{{/if}}
+        {{#if psa_period}} &middot; Period {{psa_period}} / {{psa_year}}{{/if}}
+      </div>
+    </div>
+  </div>
+
+  <div class="summary-line">
+    <b>Summary of charges</b> for {{#if project.name}}{{project.name}}{{else}}services rendered{{/if}}{{#if psa_period}}, period {{psa_period}}/{{psa_year}}{{/if}}.
+  </div>
+
+  <table class="totals">
+    <tr><td class="lbl">Subtotal</td><td class="val">{{currency totallineitemamount}}</td></tr>
+    <tr><td class="lbl">Tax</td><td class="val">{{currency totaltax}}</td></tr>
+    <tr class="grand"><td class="lbl">Total Due</td><td class="val">{{currency totalamount}}</td></tr>
+  </table>
+
+  <div class="footer">
+    <div class="due">Payment due by {{formatDate duedate "MMMM d, yyyy"}}.</div>
+    <div>A detailed breakdown is available on request. Please reference invoice {{invoicenumber}} with your payment.</div>
+  </div>
+{{/with}}
+</body>
+</html>

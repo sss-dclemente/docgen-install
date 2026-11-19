@@ -1,0 +1,38 @@
+{
+  "code": "engagement-invoice",
+  "draft": true,
+  "name": "Engagement Invoice - Standalone",
+  "family": "invoice",
+  "targetEntity": "ts_invoice",
+  "fileNamePattern": "Invoice_{{ts_invoice.0.ts_name}}_{{today}}",
+  "datasets": [
+    {
+      "name": "ts_invoice",
+      "order": 0,
+      "parentDataset": null,
+      "parentKeyField": null,
+      "fetchXmlFile": "datasets/ts_invoice.xml"
+    },
+    {
+      "name": "ts_invoiceitemsummary",
+      "order": 1,
+      "parentDataset": "ts_invoice",
+      "parentKeyField": "ts_invoiceid",
+      "fetchXmlFile": "datasets/ts_invoiceitemsummary.xml"
+    },
+    {
+      "name": "account",
+      "order": 2,
+      "parentDataset": "ts_invoice",
+      "parentKeyField": "ts_accountid.accountid",
+      "fetchXmlFile": "datasets/account.xml"
+    },
+    {
+      "name": "openinvoices",
+      "order": 3,
+      "parentDataset": "ts_invoice",
+      "parentKeyField": "accountid",
+      "fetchXmlFile": "datasets/openinvoices.xml"
+    }
+  ]
+}

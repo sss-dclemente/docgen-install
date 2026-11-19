@@ -1,0 +1,101 @@
+{
+  "ts_invoice": [
+    {
+      "ts_name": "INV-30412",
+      "ts_accountid": {
+        "name": "Harbor Point Manufacturing LLC",
+        "ts_alias": "Harbor Point Mfg",
+        "accountnumber": "CL-10482",
+        "address2_line1": "1200 Seaview Avenue",
+        "address2_line2": "Building C",
+        "address2_city": "Long Beach",
+        "address2_stateorprovince": "CA",
+        "address2_postalcode": "90802",
+        "address2_country": "United States"
+      },
+      "ts_engagementid": {
+        "ts_number": null,
+        "ts_name": "Annual Tax Compliance",
+        "ts_address2sameasaccount": false,
+        "ts_address2sameasaccount@formatted": "No",
+        "ts_address2_name": "Harbor Point Mfg - Accounts Payable"
+      },
+      "ts_paymenttermid": {
+        "ts_days": 30,
+        "ts_name": "Net 30"
+      },
+      "engagement_address2_line1": "45 Commerce Way",
+      "engagement_address2_line2": "Suite 300",
+      "engagement_address2_city": "Irvine",
+      "engagement_address2_stateorprovince": "CA",
+      "engagement_address2_postalcode": "92602",
+      "engagement_address2_country": "United States",
+      "account": [
+        {
+          "openinvoices": {
+            "ts_remainingbalance": 400.00,
+            "ts_duedate": "2026-07-01T00:00:00",
+            "ts_name": "INV-30412",
+            "ts_invoicedate": "2026-06-01T00:00:00",
+            "ts_total": 400.00,
+            "ts_arpayments": 0,
+            "ts_aradjustments": 0
+          }
+        }
+      ],
+      "openchecks": [
+        {
+          "openchecks_ts_remaining": 500.00,
+          "openchecks_ts_date": "2026-07-10T00:00:00",
+          "openchecks_ts_refnumber": "CHK-8841",
+          "openchecks_ts_transactiontype": 751010003,
+          "openchecks_ts_transactiontype@formatted": "Check"
+        },
+        {
+          "openchecks_ts_remaining": 250.00,
+          "openchecks_ts_date": "2026-07-15T00:00:00",
+          "openchecks_ts_refnumber": "ACH-1207",
+          "openchecks_ts_transactiontype": 751010003,
+          "openchecks_ts_transactiontype@formatted": "ACH"
+        }
+      ],
+      "ts_invoicedate": "2026-06-01T00:00:00",
+      "ts_duedate": "2026-07-01T00:00:00",
+      "ts_total": 400.00,
+      "ts_invoiceitemsummary": [
+        {
+          "ts_name": "Professional services - tax compliance",
+          "ts_amount": 400.00
+        }
+      ],
+      "totals": {
+        "outstanding": 400.00,
+        "unappliedPayments": 750.00,
+        "amountDue": -350.00
+      },
+      "flags": {
+        "isCreditBalance": true
+      },
+      "amountDueLabel": "CREDIT BALANCE",
+      "creditBalanceMessage": "Your account reflects a credit balance. No payment is required at this time.",
+      "paymentTermsText": "within 30 days",
+      "billName": "Harbor Point Mfg",
+      "billAddress": [
+        "1200 Seaview Avenue",
+        "Building C",
+        "Long Beach, CA 90802"
+      ],
+      "clientNumber": "CL-10482",
+      "aging": {
+        "outstanding": 400.00,
+        "current": 400.00,
+        "over30": 0,
+        "over60": 0,
+        "over90": 0,
+        "over180": 0
+      }
+    }
+  ],
+  "today": "2026-07-21",
+  "todayLong": "July 21, 2026"
+}

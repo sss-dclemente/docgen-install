@@ -1,0 +1,18 @@
+<fetch>
+  <entity name="salesorderdetail">
+    <attribute name="salesorderdetailid" />
+    <attribute name="salesorderid" />
+    <attribute name="lineitemnumber" />
+    <attribute name="productdescription" />
+    <attribute name="quantity" />
+    <attribute name="uomid" />
+    <attribute name="priceperunit" />
+    <attribute name="baseamount" />
+    <attribute name="tax" />
+    <attribute name="extendedamount" />
+    <order attribute="lineitemnumber" />
+    <filter type="and">
+      <condition attribute="salesorderid" operator="eq" value="@entityId@" />
+    </filter>
+  </entity>
+</fetch>

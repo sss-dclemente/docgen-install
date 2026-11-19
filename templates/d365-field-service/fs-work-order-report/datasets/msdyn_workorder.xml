@@ -1,0 +1,43 @@
+<fetch>
+  <entity name="msdyn_workorder">
+    <attribute name="msdyn_workorderid" />
+    <attribute name="msdyn_name" />
+    <attribute name="msdyn_workordersummary" />
+    <attribute name="msdyn_instructions" />
+    <attribute name="msdyn_primaryincidentdescription" />
+    <attribute name="msdyn_systemstatus" />
+    <attribute name="msdyn_substatus" />
+    <attribute name="msdyn_workordertype" />
+    <attribute name="msdyn_priority" />
+    <attribute name="msdyn_trade" />
+    <attribute name="msdyn_serviceterritory" />
+    <attribute name="msdyn_addressname" />
+    <attribute name="msdyn_address1" />
+    <attribute name="msdyn_address2" />
+    <attribute name="msdyn_address3" />
+    <attribute name="msdyn_city" />
+    <attribute name="msdyn_stateorprovince" />
+    <attribute name="msdyn_postalcode" />
+    <attribute name="msdyn_country" />
+    <attribute name="msdyn_phonenumber" />
+    <attribute name="msdyn_datewindowstart" />
+    <attribute name="msdyn_datewindowend" />
+    <attribute name="msdyn_timefrompromised" />
+    <attribute name="msdyn_timetopromised" />
+    <attribute name="msdyn_firstarrivedon" />
+    <attribute name="msdyn_completedon" />
+    <attribute name="msdyn_timeclosed" />
+    <attribute name="msdyn_totalestimatedduration" />
+    <attribute name="msdyn_subtotalamount" />
+    <attribute name="msdyn_totalsalestax" />
+    <attribute name="msdyn_totalamount" />
+    <attribute name="msdyn_taxable" />
+    <attribute name="msdyn_followuprequired" />
+    <attribute name="msdyn_followupnote" />
+    <attribute name="createdon" />
+    <attribute name="statecode" />
+    <filter type="and">
+      <condition attribute="msdyn_workorderid" operator="eq" value="@entityId@" />
+    </filter>
+  </entity>
+</fetch>

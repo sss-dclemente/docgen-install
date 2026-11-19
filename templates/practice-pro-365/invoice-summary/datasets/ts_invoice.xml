@@ -1,0 +1,60 @@
+<fetch>
+  <entity name="ts_invoice">
+    <attribute name="ts_timecharges" />
+    <attribute name="ts_billingnotes" />
+    <attribute name="ts_name" />
+    <attribute name="ts_processingfee" />
+    <attribute name="ts_invoicedate" />
+    <attribute name="statecode" />
+    <attribute name="ts_expensesatstandard" />
+    <attribute name="ts_timeatstandardrate" />
+    <attribute name="ts_duedate" />
+    <attribute name="ts_othercharges" />
+    <attribute name="ts_progressbillcredits" />
+    <attribute name="ts_adminfeeamount" />
+    <attribute name="ts_total" />
+    <filter type="and">
+      <condition attribute="ts_invoiceid" operator="in">
+        <value>@entityId@</value>
+      </condition>
+    </filter>
+    <link-entity name="ts_paymentterm" from="ts_paymenttermid" to="ts_paymenttermsid" link-type="outer" alias="ts_paymentterm">
+      <attribute name="ts_days" alias="ts_paymenttermid.ts_days" />
+      <attribute name="ts_name" alias="ts_paymenttermid.ts_name" />
+    </link-entity>
+    <link-entity name="account" from="accountid" to="ts_accountid" link-type="outer" alias="account">
+      <attribute name="accountid" alias="ts_accountid.accountid" />
+      <attribute name="address2_city" alias="ts_accountid.address2_city" />
+      <attribute name="address2_country" alias="ts_accountid.address2_country" />
+      <attribute name="address2_county" alias="ts_accountid.address2_county" />
+      <attribute name="address2_name" alias="ts_accountid.address2_name" />
+      <attribute name="name" alias="ts_accountid.name" />
+      <attribute name="accountnumber" alias="ts_accountid.accountnumber" />
+      <attribute name="address2_primarycontactname" alias="ts_accountid.address2_primarycontactname" />
+      <attribute name="address2_stateorprovince" alias="ts_accountid.address2_stateorprovince" />
+      <attribute name="address2_line2" alias="ts_accountid.address2_line2" />
+      <attribute name="address2_line1" alias="ts_accountid.address2_line1" />
+      <attribute name="address2_postalcode" alias="ts_accountid.address2_postalcode" />
+      <attribute name="address2_line3" alias="ts_accountid.address2_line3" />
+      <attribute name="address2_telephone1" alias="ts_accountid.address2_telephone1" />
+      <attribute name="ts_alias" alias="ts_accountid.ts_alias" />
+      <link-entity name="contact" from="contactid" to="ts_billingcontactid" link-type="outer" alias="account_ts_billingcontactid">
+        <attribute name="fullname" alias="ts_accountid.ts_billingcontactid.fullname" />
+        <attribute name="salutation" alias="ts_accountid.ts_billingcontactid.salutation" />
+        <attribute name="jobtitle" alias="ts_accountid.ts_billingcontactid.jobtitle" />
+      </link-entity>
+    </link-entity>
+    <link-entity name="ts_engagement" from="ts_engagementid" to="ts_engagementid" link-type="outer" alias="ts_engagement">
+      <attribute name="ts_number" alias="ts_engagementid.ts_number" />
+      <attribute name="ts_name" alias="ts_engagementid.ts_name" />
+      <attribute name="ts_address2sameasaccount" alias="ts_engagementid.ts_address2sameasaccount" />
+      <attribute name="ts_address2_name" alias="ts_engagementid.ts_address2_name" />
+      <link-entity name="contact" from="contactid" to="ts_billingcontactid" link-type="outer" alias="engagement_ts_billingcontactid">
+        <attribute name="fullname" alias="ts_engagementid.ts_billingcontactid.fullname" />
+      </link-entity>
+      <link-entity name="ts_serviceline" from="ts_servicelineid" to="ts_servicelineid" link-type="outer" alias="engagement_ts_servicelineid">
+        <attribute name="ts_name" alias="ts_engagementid.ts_servicelineid.ts_name" />
+      </link-entity>
+    </link-entity>
+  </entity>
+</fetch>

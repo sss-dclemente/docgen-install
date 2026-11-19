@@ -1,0 +1,39 @@
+{
+  "code": "fs-customer-asset-history",
+  "name": "Field Service - Customer Asset Service History",
+  "family": "workorder",
+  "draft": true,
+  "targetEntity": "msdyn_customerasset",
+  "fileNamePattern": "Asset_{{msdyn_customerasset.0.msdyn_name}}_{{today}}",
+  "parameters": [
+    {
+      "name": "since",
+      "label": "Work orders created since",
+      "type": "date",
+      "default": "today-365"
+    }
+  ],
+  "datasets": [
+    {
+      "name": "msdyn_customerasset",
+      "order": 0,
+      "parentDataset": null,
+      "parentKeyField": null,
+      "fetchXmlFile": "datasets/msdyn_customerasset.xml"
+    },
+    {
+      "name": "msdyn_functionallocation",
+      "order": 1,
+      "parentDataset": "msdyn_customerasset",
+      "parentKeyField": "msdyn_customerassetid",
+      "fetchXmlFile": "datasets/msdyn_functionallocation.xml"
+    },
+    {
+      "name": "msdyn_workorder",
+      "order": 2,
+      "parentDataset": "msdyn_customerasset",
+      "parentKeyField": "msdyn_customerassetid",
+      "fetchXmlFile": "datasets/msdyn_workorder.xml"
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "code": "sales-opportunity-proposal",
+  "name": "D365 Sales - Opportunity Proposal",
+  "family": "sales",
+  "draft": true,
+  "targetEntity": "opportunity",
+  "fileNamePattern": "Proposal_{{opportunity.0.name}}_{{today}}",
+  "datasets": [
+    {
+      "name": "opportunity",
+      "order": 0,
+      "parentDataset": null,
+      "parentKeyField": null,
+      "fetchXmlFile": "datasets/opportunity.xml"
+    },
+    {
+      "name": "opportunityproduct",
+      "order": 1,
+      "parentDataset": "opportunity",
+      "parentKeyField": "opportunityid",
+      "fetchXmlFile": "datasets/opportunityproduct.xml"
+    },
+    {
+      "name": "account",
+      "order": 2,
+      "parentDataset": "opportunity",
+      "parentKeyField": "parentaccountid",
+      "fetchXmlFile": "datasets/account.xml"
+    }
+  ]
+}

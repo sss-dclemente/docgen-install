@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Case summary</title>
+<style>
+  :root {
+    --brand-primary: #0F6E6E;
+    --brand-primary-dark: #0A5252;
+    --brand-tint: #E6F1F0;
+    --brand-ink: #1A1A1A;
+    --brand-muted: #666666;
+    --brand-rule: #D8E3E2;
+    --font-brand: "Lato", "Helvetica Neue", Arial, "Liberation Sans", sans-serif;
+  }
+  @page { size: Letter; margin: 0.6in 0.6in 0.7in 0.6in; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { font-family: var(--font-brand); font-size: 10pt; color: var(--brand-ink);
+    -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20pt; }
+  .wordmark { font-weight: 900; font-size: 22pt; letter-spacing: -0.5pt; color: var(--brand-primary); }
+  .wordmark .accent { color: var(--brand-primary-dark); }
+  .doc-title { text-align: right; }
+  .doc-title .banner { display: inline-block; background: var(--brand-primary-dark); color: #fff;
+    font-weight: 700; font-size: 13pt; letter-spacing: 1pt; padding: 4pt 14pt; white-space: nowrap; }
+  .doc-title .ref { font-size: 8.5pt; color: var(--brand-muted); margin-top: 4pt; }
+  h1.case-title { font-size: 15pt; font-weight: 800; color: var(--brand-primary-dark);
+    margin-bottom: 4pt; }
+  .section { margin-bottom: 18pt; break-inside: avoid; }
+  .section > .label { font-size: 7.5pt; text-transform: uppercase; letter-spacing: 1pt;
+    color: var(--brand-primary); font-weight: 700; margin-bottom: 5pt;
+    border-bottom: 0.75pt solid var(--brand-rule); padding-bottom: 3pt; }
+  .cols { display: flex; gap: 22pt; }
+  .cols > div { flex: 1; }
+  .name { font-weight: 700; font-size: 11pt; }
+  .sub { color: var(--brand-muted); font-size: 9pt; line-height: 1.5; margin-top: 2pt; }
+  table.facts { width: 100%; border-collapse: collapse; }
+  table.facts td { padding: 3pt 0; font-size: 9.5pt; vertical-align: top; }
+  table.facts td.k { color: var(--brand-muted); width: 42%; }
+  .body-text { font-size: 9.5pt; line-height: 1.55; white-space: pre-wrap; }
+  table.rows { width: 100%; border-collapse: collapse; }
+  table.rows thead { display: table-header-group; }
+  table.rows thead th { background: var(--brand-primary); color: #fff; font-size: 8.5pt;
+    text-transform: uppercase; letter-spacing: 0.5pt; text-align: left; padding: 6pt 8pt; }
+  table.rows thead th.num { text-align: right; }
+  table.rows tbody tr { break-inside: avoid; }
+  table.rows tbody td { padding: 6pt 8pt; border-bottom: 0.75pt solid var(--brand-rule);
+    font-size: 9pt; vertical-align: top; }
+  table.rows tbody td.num { text-align: right; white-space: nowrap; }
+  table.rows tbody td.date { white-space: nowrap; }
+  table.rows tbody tr:nth-child(even) td { background: var(--brand-tint); }
+  .snippet { color: var(--brand-muted); font-size: 8.5pt; line-height: 1.45; margin-top: 2pt;
+    display: block; max-height: 3.4em; overflow: hidden; }
+  .empty { padding: 10pt 8pt; color: var(--brand-muted); font-style: italic; font-size: 9pt; }
+  .footer { margin-top: 24pt; padding-top: 10pt; border-top: 0.75pt solid var(--brand-rule);
+    font-size: 8.5pt; color: var(--brand-muted); line-height: 1.6; break-inside: avoid; }
+  .page-break { break-before: page; }
+</style>
+</head>
+<body>
+  {{#each incident}}
+  {{#unless @first}}<div class="page-break"></div>{{/unless}}
+
+  <div class="header">
+    <div>
+      <div class="wordmark">Simple<span class="accent">Smooth</span>Safe</div>
+    </div>
+    <div class="doc-title">
+      <span class="banner">CASE SUMMARY</span>
+      <div class="ref">Case {{ticketnumber}} &middot; {{../todayLong}}</div>
+    </div>
+  </div>
+
+  <h1 class="case-title">{{title}}</h1>
+
+  <div class="section">
+    <div class="label">Case detail</div>
+    <div class="cols">
+      <div>
+        <table class="facts">
+          <tr><td class="k">Case number</td><td>{{ticketnumber}}</td></tr>
+          <tr><td class="k">Status</td><td>{{#if [statuscode@formatted]}}{{[statuscode@formatted]}}{{else}}{{[statecode@formatted]}}{{/if}}</td></tr>
+          <tr><td class="k">Priority</td><td>{{[prioritycode@formatted]}}</td></tr>
+          <tr><td class="k">Severity</td><td>{{[severitycode@formatted]}}</td></tr>
+          <tr><td class="k">Escalated</td><td>{{#if isescalated}}Yes{{else}}No{{/if}}</td></tr>
+        </table>
+      </div>
+      <div>
+        <table class="facts">
+          <tr><td class="k">Type</td><td>{{[casetypecode@formatted]}}</td></tr>
+          <tr><td class="k">Origin</td><td>{{[caseorigincode@formatted]}}</td></tr>
+          <tr><td class="k">Subject</td><td>{{[subjectid@name]}}</td></tr>
+          <tr><td class="k">Product</td><td>{{[productid@name]}}</td></tr>
+          <tr><td class="k">Entitlement</td><td>{{[entitlementid@name]}}</td></tr>
+        </table>
+      </div>
+      <div>
+        <table class="facts">
+          <tr><td class="k">Owner</td><td>{{[ownerid@name]}}</td></tr>
+          <tr><td class="k">Created</td><td>{{formatDate createdon "MMM d, yyyy h:mm tt"}}</td></tr>
+          <tr><td class="k">Last updated</td><td>{{formatDate modifiedon "MMM d, yyyy h:mm tt"}}</td></tr>
+          <tr><td class="k">Follow up by</td><td>{{formatDate followupby "MMM d, yyyy"}}</td></tr>
+        </table>
+      </div>
+      <div>
+        <table class="facts">
+          <!-- Guarded with (gte x 0) rather than a bare truthiness test: a same-day resolution is
+               0 days, which reads as absent. Only a genuinely null value should print the dash.
+               Note Handlebars parses inside HTML comments, so never write tag syntax in one. -->
+          <tr><td class="k">Age</td><td>{{#if (gte timing.ageDays 0)}}{{timing.ageDays}} days{{else}}&mdash;{{/if}}</td></tr>
+          <tr><td class="k">Resolved in</td><td>{{#if (gte timing.resolutionDays 0)}}{{timing.resolutionDays}} days{{else}}Open{{/if}}</td></tr>
+          <tr><td class="k">First response</td><td>{{#if timing.firstResponseAt}}{{formatDate timing.firstResponseAt "MMM d, yyyy h:mm tt"}}{{else}}&mdash;{{/if}}</td></tr>
+          <tr><td class="k">Response time</td><td>{{#if (gte timing.hoursToFirstResponse 0)}}{{number timing.hoursToFirstResponse}} h{{else}}&mdash;{{/if}}</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  {{#if resolution}}
+  <div class="section">
+    <div class="label">Resolution</div>
+    <table class="facts">
+      <tr><td class="k">Resolved on</td><td>{{#if resolution.at}}{{formatDate resolution.at "MMM d, yyyy"}}{{else}}&mdash;{{/if}}</td></tr>
+      {{#if resolution.type}}<tr><td class="k">Type</td><td>{{resolution.type}}</td></tr>{{/if}}
+      {{#if resolution.subject}}<tr><td class="k">Summary</td><td>{{resolution.subject}}</td></tr>{{/if}}
+      {{#if resolution.billableTime}}<tr><td class="k">Billable time</td><td>{{resolution.billableTime}}</td></tr>{{/if}}
+      {{#if resolution.totalTime}}<tr><td class="k">Total time</td><td>{{resolution.totalTime}}</td></tr>{{/if}}
+    </table>
+    {{#if resolution.description}}<p class="note">{{resolution.description}}</p>{{/if}}
+  </div>
+  {{/if}}
+
+  <div class="section">
+    <div class="label">Customer</div>
+    <div class="cols">
+      <div>
+        {{#each account}}
+        <div class="name">{{name}}</div>
+        <div class="sub">
+          {{#if accountnumber}}Account #{{accountnumber}}<br>{{/if}}
+          {{#if address1_composite}}{{address1_composite}}<br>{{/if}}
+          {{#if telephone1}}{{telephone1}}{{/if}}
+          {{#if emailaddress1}} &middot; {{emailaddress1}}{{/if}}
+        </div>
+        {{else}}
+        <div class="name">{{[customerid@name]}}</div>
+        <div class="sub">No account record linked to this case.</div>
+        {{/each}}
+      </div>
+      <div>
+        {{#each contact}}
+        <div class="name">{{fullname}}</div>
+        <div class="sub">
+          {{#if jobtitle}}{{jobtitle}}<br>{{/if}}
+          {{#if emailaddress1}}{{emailaddress1}}<br>{{/if}}
+          {{#if telephone1}}{{telephone1}}{{/if}}
+          {{#if mobilephone}} &middot; {{mobilephone}}{{/if}}
+        </div>
+        {{else}}
+        <div class="sub">No primary contact on this case.</div>
+        {{/each}}
+      </div>
+    </div>
+  </div>
+
+  {{#if description}}
+  <div class="section">
+    <div class="label">Description</div>
+    <div class="body-text">{{description}}</div>
+  </div>
+  {{/if}}
+
+  <!-- One timeline, not two tables. `chronology` is built by CustomerServiceEnricher: it merges
+       the email and phonecall datasets and sorts them by createdon, which no shipped Handlebars
+       helper can do - each walks one list, and groupBy partitions rather than interleaves.
+       Every cell is double-brace: `summary` is plain text derived from the HTML-format email body
+       and must stay escaped. -->
+  <div class="section">
+    <div class="label">Case chronology</div>
+    <table class="rows">
+      <thead>
+        <tr>
+          <th class="date">Date</th>
+          <th>Activity</th>
+          <th>Direction</th>
+          <th>Subject</th>
+          <th>Party</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{#each chronology}}
+        <tr>
+          <td class="date">{{formatDate when "MMM d, yyyy h:mm tt"}}</td>
+          <td>{{kind}}</td>
+          <td>{{direction}}</td>
+          <td>
+            {{subject}}
+            {{#if summary}}<span class="snippet">{{summary}}</span>{{/if}}
+          </td>
+          <td>{{party}}</td>
+        </tr>
+        {{else}}
+        <tr><td class="empty" colspan="5">No emails or phone calls recorded against this case.</td></tr>
+        {{/each}}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="section">
+    <div class="label">Notes &amp; attachments</div>
+    <table class="rows">
+      <thead>
+        <tr>
+          <th class="date">Date</th>
+          <th>Author</th>
+          <th>Title</th>
+          <th>Attachment</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{#each annotation}}
+        <tr>
+          <td class="date">{{formatDate createdon "MMM d, yyyy"}}</td>
+          <td>{{[createdby@name]}}</td>
+          <td>
+            {{subject}}
+            {{#if notetext}}<span class="snippet">{{notetext}}</span>{{/if}}
+          </td>
+          <td>{{#if isdocument}}{{filename}}{{else}}&mdash;{{/if}}</td>
+        </tr>
+        {{else}}
+        <tr><td class="empty" colspan="4">No notes on this case.</td></tr>
+        {{/each}}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="footer">
+    <div>Case summary generated {{../todayLong}}. Email bodies and note text are shown truncated;
+      refer to the case record in Dynamics 365 for the full history.</div>
+  </div>
+  {{/each}}
+</body>
+</html>

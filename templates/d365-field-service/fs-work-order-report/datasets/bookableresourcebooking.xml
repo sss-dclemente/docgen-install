@@ -1,0 +1,23 @@
+<fetch>
+  <entity name="bookableresourcebooking">
+    <attribute name="bookableresourcebookingid" />
+    <attribute name="name" />
+    <attribute name="resource" />
+    <attribute name="bookingstatus" />
+    <attribute name="starttime" />
+    <attribute name="endtime" />
+    <attribute name="duration" />
+    <attribute name="msdyn_estimatedarrivaltime" />
+    <attribute name="msdyn_actualarrivaltime" />
+    <attribute name="msdyn_actualtravelduration" />
+    <attribute name="msdyn_totalbillableduration" />
+    <!-- Memo (max 15000), written by the mobile pen control as a data: URI, not a file column.
+         FieldServiceEnricher turns it into the report's sign-off image. -->
+    <attribute name="msdyn_signature" />
+    <attribute name="msdyn_workorder" alias="msdyn_workorderid" />
+    <order attribute="starttime" descending="false" />
+    <filter type="and">
+      <condition attribute="msdyn_workorder" operator="eq" value="@entityId@" />
+    </filter>
+  </entity>
+</fetch>

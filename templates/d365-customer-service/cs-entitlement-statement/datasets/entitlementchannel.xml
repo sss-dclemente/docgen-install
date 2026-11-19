@@ -1,0 +1,14 @@
+<fetch>
+  <entity name="entitlementchannel">
+    <attribute name="entitlementchannelid" />
+    <attribute name="entitlementid" />
+    <attribute name="name" />
+    <attribute name="channel" />
+    <attribute name="totalterms" />
+    <attribute name="remainingterms" />
+    <order attribute="channel" descending="false" />
+    <filter type="and">
+      <condition attribute="entitlementid" operator="eq" value="@entityId@" />
+    </filter>
+  </entity>
+</fetch>

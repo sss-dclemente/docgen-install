@@ -1,0 +1,23 @@
+<fetch>
+  <entity name="incident">
+    <attribute name="incidentid" />
+    <attribute name="entitlementid" />
+    <attribute name="ticketnumber" />
+    <attribute name="title" />
+    <attribute name="caseorigincode" />
+    <attribute name="prioritycode" />
+    <attribute name="statecode" />
+    <attribute name="statuscode" />
+    <attribute name="ownerid" />
+    <attribute name="isdecrementing" />
+    <attribute name="decremententitlementterm" />
+    <attribute name="actualserviceunits" />
+    <attribute name="billedserviceunits" />
+    <attribute name="createdon" />
+    <attribute name="modifiedon" />
+    <order attribute="createdon" descending="false" />
+    <filter type="and">
+      <condition attribute="entitlementid" operator="eq" value="@entityId@" />
+    </filter>
+  </entity>
+</fetch>

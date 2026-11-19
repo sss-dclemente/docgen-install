@@ -1,0 +1,17 @@
+<fetch>
+  <entity name="msdyn_agreementbookingincident">
+    <attribute name="msdyn_agreementbookingincidentid" />
+    <attribute name="msdyn_name" />
+    <attribute name="msdyn_description" />
+    <attribute name="msdyn_incidenttype" />
+    <attribute name="msdyn_estimatedduration" />
+    <attribute name="msdyn_customerasset" />
+    <attribute name="msdyn_functionallocation" />
+    <attribute name="msdyn_agreementbookingsetup" />
+    <attribute name="msdyn_agreement" alias="msdyn_agreementid" />
+    <order attribute="msdyn_name" descending="false" />
+    <filter type="and">
+      <condition attribute="msdyn_agreement" operator="eq" value="@entityId@" />
+    </filter>
+  </entity>
+</fetch>

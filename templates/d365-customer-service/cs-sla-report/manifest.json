@@ -1,0 +1,31 @@
+{
+  "code": "cs-sla-report",
+  "name": "D365 Customer Service - Case SLA Report",
+  "family": "case",
+  "draft": true,
+  "targetEntity": "incident",
+  "fileNamePattern": "SLA_{{incident.0.ticketnumber}}_{{today}}",
+  "datasets": [
+    {
+      "name": "incident",
+      "order": 0,
+      "parentDataset": null,
+      "parentKeyField": null,
+      "fetchXmlFile": "datasets/incident.xml"
+    },
+    {
+      "name": "slapolicy",
+      "order": 1,
+      "parentDataset": "incident",
+      "parentKeyField": "incidentid",
+      "fetchXmlFile": "datasets/sla.xml"
+    },
+    {
+      "name": "slakpiinstance",
+      "order": 2,
+      "parentDataset": "incident",
+      "parentKeyField": "incidentid",
+      "fetchXmlFile": "datasets/slakpiinstance.xml"
+    }
+  ]
+}

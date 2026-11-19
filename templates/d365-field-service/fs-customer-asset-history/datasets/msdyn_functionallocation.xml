@@ -1,0 +1,24 @@
+<fetch distinct="true">
+  <entity name="msdyn_functionallocation">
+    <attribute name="msdyn_functionallocationid" />
+    <attribute name="msdyn_name" />
+    <attribute name="msdyn_shortname" />
+    <attribute name="msdyn_functionallocationtype" />
+    <attribute name="msdyn_parentfunctionallocation" />
+    <attribute name="msdyn_addressname" />
+    <attribute name="msdyn_address1" />
+    <attribute name="msdyn_address2" />
+    <attribute name="msdyn_address3" />
+    <attribute name="msdyn_city" />
+    <attribute name="msdyn_stateorprovince" />
+    <attribute name="msdyn_postalcode" />
+    <attribute name="msdyn_country" />
+    <attribute name="msdyn_emailaddress" />
+    <link-entity name="msdyn_customerasset" from="msdyn_functionallocation" to="msdyn_functionallocationid" link-type="inner" alias="ca">
+      <attribute name="msdyn_customerassetid" alias="msdyn_customerassetid" />
+      <filter type="and">
+        <condition attribute="msdyn_customerassetid" operator="eq" value="@entityId@" />
+      </filter>
+    </link-entity>
+  </entity>
+</fetch>

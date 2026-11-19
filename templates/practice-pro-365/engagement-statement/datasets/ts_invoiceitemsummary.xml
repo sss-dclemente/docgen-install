@@ -1,0 +1,14 @@
+<fetch>
+  <entity name="ts_invoiceitemsummary">
+    <attribute name="ts_description" />
+    <attribute name="createdon" />
+    <attribute name="ts_invoiceitemsummaryid" />
+    <attribute name="ts_invoiceid" />
+    <attribute name="ts_amount" />
+    <filter type="and">
+      <condition attribute="ts_invoiceid" operator="in">
+        <value>@entityId@</value>
+      </condition>
+    </filter>
+  </entity>
+</fetch>

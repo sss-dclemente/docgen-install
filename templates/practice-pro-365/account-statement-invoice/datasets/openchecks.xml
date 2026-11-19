@@ -1,0 +1,31 @@
+<fetch>
+  <entity name="account">
+    <attribute name="accountid" />
+    <link-entity name="ts_artransaction" from="ts_accountid" to="accountid" link-type="inner" alias="openchecks">
+      <attribute name="ts_refnumber" alias="openchecks_ts_refnumber" />
+      <attribute name="ts_date" alias="openchecks_ts_date" />
+      <attribute name="ts_amount" alias="openchecks_ts_amount" />
+      <attribute name="ts_transactiontype" alias="openchecks_ts_transactiontype" />
+      <attribute name="ts_artransactionid" alias="openchecks_ts_artransactionid" />
+      <attribute name="ts_number" alias="openchecks_ts_number" />
+      <attribute name="ts_artransactiontypeid" alias="openchecks_ts_artransactiontypeid" />
+      <attribute name="ts_remaining" alias="openchecks_ts_remaining" />
+      <filter type="and">
+        <condition attribute="ts_transactiontype" operator="eq" value="751010003" />
+        <condition attribute="ts_remaining" operator="gt" value="0" />
+      </filter>
+      <link-entity name="ts_arbatch" from="ts_arbatchid" to="ts_batchid" link-type="inner" alias="batch">
+        <filter>
+          <condition attribute="statuscode" operator="eq" value="2" />
+        </filter>
+      </link-entity>
+    </link-entity>
+    <link-entity name="ts_invoice" from="ts_accountid" to="accountid" link-type="inner" alias="ts_invoice">
+      <filter type="and">
+        <condition attribute="ts_invoiceid" operator="in">
+          <value>@entityId@</value>
+        </condition>
+      </filter>
+    </link-entity>
+  </entity>
+</fetch>

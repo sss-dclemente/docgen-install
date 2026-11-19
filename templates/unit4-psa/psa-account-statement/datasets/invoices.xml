@@ -1,0 +1,17 @@
+<fetch>
+  <entity name="invoice">
+    <attribute name="invoiceid" />
+    <attribute name="invoicenumber" />
+    <attribute name="name" />
+    <attribute name="createdon" />
+    <attribute name="duedate" />
+    <attribute name="totalamount" />
+    <attribute name="statecode" />
+    <order attribute="createdon" descending="true" />
+    <filter type="and">
+      <condition attribute="customerid" operator="in">
+        <value>@entityId@</value>
+      </condition>
+    </filter>
+  </entity>
+</fetch>

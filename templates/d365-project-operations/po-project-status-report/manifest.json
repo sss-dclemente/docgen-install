@@ -1,0 +1,38 @@
+{
+  "code": "po-project-status-report",
+  "name": "D365 Project Operations - Project Status Report",
+  "family": "project",
+  "draft": true,
+  "targetEntity": "msdyn_project",
+  "fileNamePattern": "ProjectStatus_{{msdyn_project.0.msdyn_subject}}_{{today}}",
+  "datasets": [
+    {
+      "name": "msdyn_project",
+      "order": 0,
+      "parentDataset": null,
+      "parentKeyField": null,
+      "fetchXmlFile": "datasets/msdyn_project.xml"
+    },
+    {
+      "name": "msdyn_projecttask",
+      "order": 1,
+      "parentDataset": "msdyn_project",
+      "parentKeyField": "msdyn_projectid",
+      "fetchXmlFile": "datasets/msdyn_projecttask.xml"
+    },
+    {
+      "name": "msdyn_resourceassignment",
+      "order": 2,
+      "parentDataset": "msdyn_project",
+      "parentKeyField": "msdyn_projectid",
+      "fetchXmlFile": "datasets/msdyn_resourceassignment.xml"
+    },
+    {
+      "name": "msdyn_actual",
+      "order": 3,
+      "parentDataset": "msdyn_project",
+      "parentKeyField": "msdyn_projectid",
+      "fetchXmlFile": "datasets/msdyn_actual.xml"
+    }
+  ]
+}

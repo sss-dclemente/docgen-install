@@ -1,0 +1,59 @@
+{
+  "code": "cs-case-summary",
+  "name": "D365 Customer Service - Case Summary",
+  "family": "case",
+  "draft": true,
+  "targetEntity": "incident",
+  "fileNamePattern": "Case_{{incident.0.ticketnumber}}_{{today}}",
+  "datasets": [
+    {
+      "name": "incident",
+      "order": 0,
+      "parentDataset": null,
+      "parentKeyField": null,
+      "fetchXmlFile": "datasets/incident.xml"
+    },
+    {
+      "name": "account",
+      "order": 1,
+      "parentDataset": "incident",
+      "parentKeyField": "incidentid",
+      "fetchXmlFile": "datasets/account.xml"
+    },
+    {
+      "name": "contact",
+      "order": 2,
+      "parentDataset": "incident",
+      "parentKeyField": "incidentid",
+      "fetchXmlFile": "datasets/contact.xml"
+    },
+    {
+      "name": "email",
+      "order": 3,
+      "parentDataset": "incident",
+      "parentKeyField": "incidentid",
+      "fetchXmlFile": "datasets/email.xml"
+    },
+    {
+      "name": "phonecall",
+      "order": 4,
+      "parentDataset": "incident",
+      "parentKeyField": "incidentid",
+      "fetchXmlFile": "datasets/phonecall.xml"
+    },
+    {
+      "name": "incidentresolution",
+      "order": 5,
+      "parentDataset": "incident",
+      "parentKeyField": "incidentid",
+      "fetchXmlFile": "datasets/incidentresolution.xml"
+    },
+    {
+      "name": "annotation",
+      "order": 6,
+      "parentDataset": "incident",
+      "parentKeyField": "incidentid",
+      "fetchXmlFile": "datasets/annotation.xml"
+    }
+  ]
+}

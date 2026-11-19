@@ -1,0 +1,16 @@
+<fetch>
+  <entity name="invoicedetail">
+    <attribute name="invoicedetailid" />
+    <attribute name="invoiceid" />
+    <attribute name="productdescription" />
+    <attribute name="quantity" />
+    <attribute name="priceperunit" />
+    <attribute name="extendedamount" />
+    <order attribute="createdon" />
+    <filter type="and">
+      <condition attribute="invoiceid" operator="in">
+        <value>@entityId@</value>
+      </condition>
+    </filter>
+  </entity>
+</fetch>

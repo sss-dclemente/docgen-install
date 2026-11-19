@@ -1,0 +1,152 @@
+{
+  "ts_invoice": [
+    {
+      "ts_name": "INV-30412",
+      "ts_accountid": {
+        "name": "Harbor Point Manufacturing LLC",
+        "ts_alias": "Harbor Point Mfg",
+        "accountnumber": "CL-10482",
+        "address2_line1": "1200 Seaview Avenue",
+        "address2_line2": "Building C",
+        "address2_city": "Long Beach",
+        "address2_stateorprovince": "CA",
+        "address2_postalcode": "90802",
+        "address2_country": "United States"
+      },
+      "ts_engagementid": {
+        "ts_number": "ENG-2024-117",
+        "ts_name": "Annual Tax Compliance",
+        "ts_address2sameasaccount": false,
+        "ts_address2sameasaccount@formatted": "No",
+        "ts_address2_name": "Harbor Point Mfg - Accounts Payable"
+      },
+      "ts_paymenttermid": {
+        "ts_days": 30,
+        "ts_name": "Net 30"
+      },
+      "engagement_address2_line1": "45 Commerce Way",
+      "engagement_address2_line2": "Suite 300",
+      "engagement_address2_city": "Irvine",
+      "engagement_address2_stateorprovince": "CA",
+      "engagement_address2_postalcode": "92602",
+      "engagement_address2_country": "United States",
+      "account": [
+        {
+          "openinvoices": {
+            "ts_remainingbalance": 1200,
+            "ts_duedate": "2026-07-01T00:00:00",
+            "ts_name": "INV-30412",
+            "ts_invoicedate": "2026-06-01T00:00:00",
+            "ts_total": 1500,
+            "ts_arpayments": 300,
+            "ts_aradjustments": 0
+          }
+        },
+        {
+          "openinvoices": {
+            "ts_remainingbalance": 2500,
+            "ts_duedate": "2026-06-01T00:00:00",
+            "ts_name": "INV-30298",
+            "ts_invoicedate": "2026-05-02T00:00:00",
+            "ts_total": 2500,
+            "ts_arpayments": 0,
+            "ts_aradjustments": 0
+          }
+        },
+        {
+          "openinvoices": {
+            "ts_remainingbalance": 1800.5,
+            "ts_duedate": "2026-05-01T00:00:00",
+            "ts_name": "INV-30144",
+            "ts_invoicedate": "2026-04-01T00:00:00",
+            "ts_total": 2050.5,
+            "ts_arpayments": 250,
+            "ts_aradjustments": 0
+          }
+        },
+        {
+          "openinvoices": {
+            "ts_remainingbalance": 950,
+            "ts_duedate": "2025-11-15T00:00:00",
+            "ts_name": "INV-29871",
+            "ts_invoicedate": "2025-10-16T00:00:00",
+            "ts_total": 950,
+            "ts_arpayments": 0,
+            "ts_aradjustments": 0
+          }
+        }
+      ],
+      "openchecks": [
+        {
+          "openchecks_ts_remaining": 500,
+          "openchecks_ts_date": "2026-07-10T00:00:00",
+          "openchecks_ts_refnumber": "CHK-8841",
+          "openchecks_ts_transactiontype": 751010003,
+          "openchecks_ts_transactiontype@formatted": "Check"
+        },
+        {
+          "openchecks_ts_remaining": 250,
+          "openchecks_ts_date": "2026-07-15T00:00:00",
+          "openchecks_ts_refnumber": "ACH-1207",
+          "openchecks_ts_transactiontype": 751010003,
+          "openchecks_ts_transactiontype@formatted": "ACH"
+        }
+      ],
+      "ts_invoicedate": "2026-06-01T00:00:00",
+      "ts_invoicedate@formatted": "6/1/2026",
+      "ts_duedate": "2026-07-01T00:00:00",
+      "ts_total": 1500,
+      "ts_invoiceitemsummary": [
+        {
+          "ts_name": "Professional services - tax compliance",
+          "ts_amount": 1200
+        },
+        {
+          "ts_name": "Administrative fee",
+          "ts_amount": 300
+        }
+      ],
+      "totals": {
+        "outstanding": 6450.5,
+        "unappliedPayments": 750,
+        "amountDue": 5700.5
+      },
+      "flags": {
+        "isCreditBalance": false
+      },
+      "amountDueLabel": "NET AMOUNT DUE",
+      "creditBalanceMessage": null,
+      "paymentTermsText": "within 30 days",
+      "billName": "Harbor Point Mfg - Accounts Payable",
+      "billAddress": [
+        "45 Commerce Way",
+        "Suite 300",
+        "Irvine, CA 92602"
+      ],
+      "clientNumber": "CL-10482",
+      "aging": {
+        "outstanding": 6450.5,
+        "current": 1200,
+        "over30": 2500,
+        "over60": 1800.5,
+        "over90": 0,
+        "over180": 950
+      }
+    }
+  ],
+  "today": "2026-07-21",
+  "todayLong": "July 21, 2026",
+  "remit": {
+    "onlineUrl": "https://example.com/pay-your-bill-online",
+    "checkPayee": "Example Firm LLP",
+    "checkAddress": [
+      "P.O. Box 00000",
+      "Example City, ST 00000"
+    ],
+    "bankName": "Example Bank",
+    "bankAddress": "1 Example Street, Example City, ST 00000",
+    "aba": "000000000",
+    "acct": "000000000",
+    "phone": "(000) 000-0000"
+  }
+}

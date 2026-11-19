@@ -1,0 +1,17 @@
+<fetch distinct="true">
+  <entity name="msdyn_project">
+    <attribute name="msdyn_projectid" />
+    <attribute name="msdyn_subject" />
+    <attribute name="msdyn_customer" />
+    <attribute name="msdyn_projectmanager" />
+    <attribute name="msdyn_description" />
+    <attribute name="msdyn_scheduledstart" />
+    <attribute name="msdyn_finish" />
+    <order attribute="msdyn_subject" />
+    <link-entity name="msdyn_invoicelinetransaction" from="msdyn_project" to="msdyn_projectid" link-type="inner" alias="ilt">
+      <filter type="and">
+        <condition attribute="msdyn_invoice" operator="eq" value="@entityId@" />
+      </filter>
+    </link-entity>
+  </entity>
+</fetch>

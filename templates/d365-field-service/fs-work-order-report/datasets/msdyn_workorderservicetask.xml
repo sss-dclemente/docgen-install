@@ -1,0 +1,19 @@
+<fetch>
+  <entity name="msdyn_workorderservicetask">
+    <attribute name="msdyn_workorderservicetaskid" />
+    <attribute name="msdyn_name" />
+    <attribute name="msdyn_description" />
+    <attribute name="msdyn_tasktype" />
+    <attribute name="msdyn_estimatedduration" />
+    <attribute name="msdyn_actualduration" />
+    <attribute name="msdyn_percentcomplete" />
+    <attribute name="msdyn_lineorder" />
+    <attribute name="msdyn_customerasset" />
+    <attribute name="msdyn_workorderincident" />
+    <attribute name="msdyn_workorder" alias="msdyn_workorderid" />
+    <order attribute="msdyn_lineorder" descending="false" />
+    <filter type="and">
+      <condition attribute="msdyn_workorder" operator="eq" value="@entityId@" />
+    </filter>
+  </entity>
+</fetch>

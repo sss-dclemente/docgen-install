@@ -1,0 +1,126 @@
+{
+  "invoice": [
+    {
+      "invoiceid": "6f1c2a4e-5b3d-4c8e-9a7f-1e2d3c4b5a60",
+      "invoicenumber": "FT-2026-0042",
+      "name": "Implementação SSS DocGen",
+      "customerid": "0a9b8c7d-6e5f-4a3b-2c1d-0e9f8a7b6c5d",
+      "customerid@name": "Exemplo Comercial, Lda",
+      "createdon": "2026-11-16T10:00:00Z",
+      "duedate": "2026-12-16T00:00:00",
+      "paymenttermscode": 2,
+      "paymenttermscode@formatted": "30 dias",
+      "billto_name": "Exemplo Comercial, Lda",
+      "billto_line1": "Avenida da Liberdade, 100",
+      "billto_line2": "3.º andar",
+      "billto_city": "Lisboa",
+      "billto_postalcode": "1250-145",
+      "billto_country": "Portugal",
+      "billto_telephone": "+351 210 000 000",
+      "shipto_name": "Exemplo Comercial, Lda",
+      "shipto_line1": "Rua do Exemplo, 7",
+      "shipto_city": "Sintra",
+      "shipto_postalcode": "2710-000",
+      "shipto_country": "Portugal",
+      "totallineitemamount": 2030.0,
+      "totallineitemdiscountamount": 120.0,
+      "discountamount": 0.0,
+      "discountpercentage": 0,
+      "totaldiscountamount": 120.0,
+      "totalamountlessfreight": 2030.0,
+      "freightamount": 0.0,
+      "totaltax": 466.9,
+      "totalamount": 2496.9,
+      "txcurrency": {
+        "code": "EUR",
+        "symbol": "€",
+        "name": "Euro"
+      },
+      "shipToAddress": "Rua do Exemplo, 7, Sintra, 2710-000, Portugal",
+      "billToAddress": "Avenida da Liberdade, 100, 3.º andar, Lisboa, 1250-145, Portugal",
+      "description": null,
+      "datedelivered": null,
+      "shippingmethodcode": null,
+      "billto_line3": null,
+      "billto_stateorprovince": null,
+      "shipto_line2": null,
+      "shipto_line3": null,
+      "shipto_stateorprovince": null,
+      "shippingmethodcode@formatted": null,
+      "invoicedetail": [
+        {
+          "invoicedetailid": "c1000000-0000-4000-8000-000000000001",
+          "invoiceid": "6f1c2a4e-5b3d-4c8e-9a7f-1e2d3c4b5a60",
+          "lineitemnumber": 1,
+          "productname": "Consultoria Dataverse",
+          "description": "Modelação de dados e configuração de modelos",
+          "quantity": 10.0,
+          "uomid": "d1000000-0000-4000-8000-000000000001",
+          "uomid@name": "Hora",
+          "priceperunit": 95.0,
+          "manualdiscountamount": 0.0,
+          "baseamount": 950.0,
+          "tax": 218.5,
+          "extendedamount": 1168.5,
+          "productdescription": null,
+          "shippingtrackingnumber": null,
+          "quantityshipped": null,
+          "actualdeliveryon": null
+        },
+        {
+          "invoicedetailid": "c1000000-0000-4000-8000-000000000002",
+          "invoiceid": "6f1c2a4e-5b3d-4c8e-9a7f-1e2d3c4b5a60",
+          "lineitemnumber": 2,
+          "productname": "Licença SSS DocGen (anual)",
+          "quantity": 1.0,
+          "uomid": "d1000000-0000-4000-8000-000000000002",
+          "uomid@name": "Unidade",
+          "priceperunit": 1200.0,
+          "manualdiscountamount": 120.0,
+          "baseamount": 1200.0,
+          "tax": 248.4,
+          "extendedamount": 1328.4,
+          "productdescription": null,
+          "description": null,
+          "shippingtrackingnumber": null,
+          "quantityshipped": null,
+          "actualdeliveryon": null
+        }
+      ],
+      "account": [
+        {
+          "customerid": "0a9b8c7d-6e5f-4a3b-2c1d-0e9f8a7b6c5d",
+          "name": "Exemplo Comercial, Lda",
+          "accountnumber": "C-1042",
+          "telephone1": "+351 210 000 000",
+          "emailaddress1": "contabilidade@exemplo.example",
+          "address1_composite": "Avenida da Liberdade, 100\r\n1250-145 Lisboa\r\nPortugal",
+          "primarycontact": {
+            "fullname": "Ana Exemplo",
+            "jobtitle": "Diretora Financeira",
+            "email": "ana@exemplo.example"
+          }
+        }
+      ],
+      "totals": {
+        "lineSubtotal": 2496.9,
+        "lineCount": 2,
+        "totalQuantity": 11.0,
+        "effectiveTotal": 2496.9
+      },
+      "expiry": null
+    }
+  ],
+  "remit": {
+    "onlineUrl": null,
+    "checkPayee": "Example Supplier, Lda",
+    "checkAddress": [],
+    "bankName": "Example Bank",
+    "bankAddress": null,
+    "aba": null,
+    "acct": "PT50 0002 0123 1234 5678 9015 4",
+    "phone": null
+  },
+  "today": "2026-11-16",
+  "todayLong": "16 de novembro de 2026"
+}

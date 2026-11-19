@@ -1,0 +1,23 @@
+{
+  "code": "psa-account-statement",
+  "name": "Unit4 PSA - Account Statement",
+  "family": "statement",
+  "targetEntity": "account",
+  "fileNamePattern": "Statement_{{account.0.name}}",
+  "datasets": [
+    {
+      "name": "account",
+      "order": 0,
+      "parentDataset": null,
+      "parentKeyField": null,
+      "fetchXmlFile": "datasets/account.xml"
+    },
+    {
+      "name": "invoices",
+      "order": 1,
+      "parentDataset": null,
+      "parentKeyField": null,
+      "fetchXmlFile": "datasets/invoices.xml"
+    }
+  ]
+}

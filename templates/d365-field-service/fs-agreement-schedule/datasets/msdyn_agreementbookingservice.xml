@@ -1,0 +1,20 @@
+<fetch>
+  <entity name="msdyn_agreementbookingservice">
+    <attribute name="msdyn_agreementbookingserviceid" />
+    <attribute name="msdyn_name" />
+    <attribute name="msdyn_service" />
+    <attribute name="msdyn_unit" />
+    <attribute name="msdyn_duration" />
+    <attribute name="msdyn_durationtobill" />
+    <attribute name="msdyn_unitamount" />
+    <attribute name="msdyn_lineorder" />
+    <attribute name="msdyn_customerasset" />
+    <attribute name="msdyn_agreementbookingincident" />
+    <attribute name="msdyn_agreementbookingsetup" />
+    <attribute name="msdyn_agreement" alias="msdyn_agreementid" />
+    <order attribute="msdyn_lineorder" descending="false" />
+    <filter type="and">
+      <condition attribute="msdyn_agreement" operator="eq" value="@entityId@" />
+    </filter>
+  </entity>
+</fetch>

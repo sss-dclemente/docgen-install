@@ -1,0 +1,60 @@
+<fetch>
+  <entity name="ts_invoiceitem">
+    <attribute name="ts_type" />
+    <attribute name="ts_invoiceitemid" />
+    <attribute name="ts_invoiceid" />
+    <attribute name="ts_total" />
+    <attribute name="ts_quantity" />
+    <attribute name="ts_description" />
+    <attribute name="ts_adjustments" />
+    <attribute name="ts_subtotal" />
+    <attribute name="ts_unitprice" />
+    <filter type="and">
+      <condition attribute="ts_invoiceid" operator="in">
+        <value>@entityId@</value>
+      </condition>
+    </filter>
+    <link-entity name="ts_engagement" from="ts_engagementid" to="ts_engagementid" link-type="outer" alias="ts_engagement">
+      <attribute name="ts_number" alias="ts_engagementid.ts_number" />
+      <attribute name="ts_name" alias="ts_engagementid.ts_name" />
+      <link-entity name="account" from="accountid" to="ts_accountid" link-type="outer" alias="engagementaccount">
+        <attribute name="name" alias="engagementaccount.name" />
+      </link-entity>
+    </link-entity>
+    <link-entity name="ts_engagementtask" from="ts_engagementtaskid" to="ts_engagementtaskid" link-type="outer" alias="ts_engagementtask">
+      <attribute name="ts_name" alias="ts_engagementtaskid.ts_name" />
+    </link-entity>
+    <link-entity name="ts_timeentry" from="ts_timeentryid" to="ts_timeentryid" link-type="outer" alias="ts_timeentry">
+      <attribute name="ts_timeentryid" alias="ts_timeentryid.ts_quantity" />
+      <attribute name="ts_duration" alias="ts_timeentryid.ts_duration" />
+      <attribute name="ts_date" alias="ts_timeentryid.ts_date" />
+      <order attribute="ts_date" descending="false" />
+      <link-entity name="ts_staff" from="ts_staffid" to="ts_staffid" link-type="outer" alias="timeentrystaff">
+        <attribute name="ts_name" alias="timeentrystaff.ts_staffid" />
+        <attribute name="ts_name" alias="timeentrystaff.ts_name" />
+        <attribute name="ts_code" alias="timeentrystaff.ts_code" />
+        <attribute name="ts_alternatecode" alias="timeentrystaff.ts_alternatecode" />
+      </link-entity>
+    </link-entity>
+    <link-entity name="ts_expenseentry" from="ts_expenseentryid" to="ts_expenseentryid" link-type="outer" alias="ts_expenseentry">
+      <attribute name="ts_quantity" alias="ts_expenseentryid.ts_quantity" />
+      <attribute name="ts_participantstype" alias="ts_expenseentryid.ts_participantstype" />
+      <attribute name="ts_participants" alias="ts_expenseentryid.ts_participants" />
+      <attribute name="ts_date" alias="ts_expenseentryid.ts_date" />
+      <order attribute="ts_date" descending="false" />
+      <link-entity name="ts_staff" from="ts_staffid" to="ts_staffid" link-type="outer" alias="expensestaff">
+        <attribute name="ts_name" alias="expensestaff.ts_staffid" />
+        <attribute name="ts_name" alias="expensestaff.ts_name" />
+        <attribute name="ts_code" alias="expensestaff.ts_code" />
+        <attribute name="ts_alternatecode" alias="expensestaff.ts_alternatecode" />
+      </link-entity>
+      <link-entity name="ts_expensecategory" from="ts_expensecategoryid" to="ts_expensecategoryid" link-type="outer" alias="ts_expensecategory">
+        <attribute name="ts_alternatecode" alias="ts_expenseentryid.ts_expensecategoryid.ts_alternatecode" />
+        <attribute name="ts_expensetype" alias="ts_expenseentryid.ts_expensecategoryid.ts_expensetype" />
+        <attribute name="ts_name" alias="ts_expenseentryid.ts_expensecategoryid.ts_name" />
+        <attribute name="ts_code" alias="ts_expenseentryid.ts_expensecategoryid.ts_code" />
+        <attribute name="ts_price" alias="ts_expenseentryid.ts_expensecategoryid.ts_price" />
+      </link-entity>
+    </link-entity>
+  </entity>
+</fetch>

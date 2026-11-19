@@ -1,0 +1,26 @@
+<fetch>
+  <entity name="salesorderdetail">
+    <attribute name="salesorderdetailid" />
+    <attribute name="salesorderid" />
+    <attribute name="lineitemnumber" />
+    <attribute name="productname" />
+    <attribute name="productdescription" />
+    <attribute name="description" />
+    <attribute name="quantity" />
+    <attribute name="quantityshipped" />
+    <attribute name="quantitybackordered" />
+    <attribute name="uomid" />
+    <attribute name="priceperunit" />
+    <attribute name="baseamount" />
+    <attribute name="manualdiscountamount" />
+    <attribute name="tax" />
+    <attribute name="extendedamount" />
+    <attribute name="requestdeliveryby" />
+    <order attribute="lineitemnumber" descending="false" />
+    <filter type="and">
+      <condition attribute="salesorderid" operator="in">
+        <value>@entityId@</value>
+      </condition>
+    </filter>
+  </entity>
+</fetch>

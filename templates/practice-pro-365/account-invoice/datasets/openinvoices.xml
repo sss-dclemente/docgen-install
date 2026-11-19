@@ -1,0 +1,27 @@
+<fetch>
+  <entity name="account">
+    <attribute name="accountid" />
+    <link-entity name="ts_invoice" from="ts_accountid" to="accountid" link-type="inner" alias="openinvoices">
+      <attribute name="ts_engagementid" alias="openinvoices.ts_engagementid" />
+      <attribute name="ts_invoiceid" alias="openinvoices.ts_invoiceid" />
+      <attribute name="ts_remainingbalance" alias="openinvoices.ts_remainingbalance" />
+      <attribute name="ts_name" alias="openinvoices.ts_name" />
+      <attribute name="ts_invoicedate" alias="openinvoices.ts_invoicedate" />
+      <attribute name="ts_duedate" alias="openinvoices.ts_duedate" />
+      <filter type="and">
+        <condition attribute="ts_remainingbalance" operator="gt" value="0" />
+        <condition attribute="ts_status" operator="eq" value="751010003" />
+        <condition attribute="ts_invoiceid" operator="not-in">
+          <value>@entityId@</value>
+        </condition>
+      </filter>
+    </link-entity>
+    <link-entity name="ts_invoice" from="ts_accountid" to="accountid" link-type="inner" alias="ts_invoice">
+      <filter type="and">
+        <condition attribute="ts_invoiceid" operator="in">
+          <value>@entityId@</value>
+        </condition>
+      </filter>
+    </link-entity>
+  </entity>
+</fetch>

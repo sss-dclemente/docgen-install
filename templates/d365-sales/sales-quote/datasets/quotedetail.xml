@@ -1,0 +1,23 @@
+<fetch>
+  <entity name="quotedetail">
+    <attribute name="quotedetailid" />
+    <attribute name="quoteid" />
+    <attribute name="lineitemnumber" />
+    <attribute name="productname" />
+    <attribute name="productdescription" />
+    <attribute name="description" />
+    <attribute name="quantity" />
+    <attribute name="uomid" />
+    <attribute name="priceperunit" />
+    <attribute name="baseamount" />
+    <attribute name="manualdiscountamount" />
+    <attribute name="tax" />
+    <attribute name="extendedamount" />
+    <order attribute="lineitemnumber" descending="false" />
+    <filter type="and">
+      <condition attribute="quoteid" operator="in">
+        <value>@entityId@</value>
+      </condition>
+    </filter>
+  </entity>
+</fetch>

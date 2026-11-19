@@ -1,0 +1,30 @@
+{
+  "role": "SSS DocGen Seed",
+  "description": "DocGen SEEDING role — template configuration CRUD, and nothing else. Assign it to an app registration used ONLY by tools/seed.mjs, never to the runtime rendering identity: the whole point of splitting it out is that the credential the container app holds can no longer rewrite the FetchXML it is about to execute. One file rather than one per model because every privilege here is model-independent: the seeder writes only the two sss_* configuration tables, and its preflight reads table metadata through prvReadEntity/prvReadAttribute, which are not per-table. Apply it alongside whichever roles/<model>.json the environment needs.",
+  "privileges": [
+    "prvAppendTosss_documenttemplate",
+    "prvAppendTosss_templatedataset",
+    "prvCreatesss_documenttemplate",
+    "prvCreatesss_templatedataset",
+    "prvDeletesss_documenttemplate",
+    "prvDeletesss_templatedataset",
+    "prvReadAttribute",
+    "prvReadBusinessUnit",
+    "prvReadEntity",
+    "prvReadEntityKey",
+    "prvReadOrganization",
+    "prvReadUser",
+    "prvReadUserSettings",
+    "prvReadsss_documenttemplate",
+    "prvReadsss_templatedataset",
+    "prvWritesss_documenttemplate",
+    "prvWritesss_templatedataset"
+  ],
+  "tables": {},
+  "notes": [
+    "Every name above is taken verbatim from the render manifests, where it was verified against live metadata. Nothing here was invented, and that is deliberate: a privilege name with the wrong schema-name casing is SILENTLY not granted (see tools/sync-role.mjs).",
+    "Two things are knowingly absent, because their names could not be verified against live metadata from this repository and guessing at them is the failure mode above.",
+    "1. prvAppend on sss_templatedataset. Dataverse needs Append on the child and AppendTo on the parent to set a lookup, and seed.mjs sets both sss_documenttemplateid and sss_parentdatasetid. The AppendTo halves are here; the Append half has never appeared in any manifest and the combined role seeded successfully anyway, so it may be unnecessary. If seeding fails on a lookup, re-run with --add <the name resolved from your own environment's metadata>.",
+    "2. tools/seed-remittance.mjs. It creates and patches sss_remittance rows and reads account, so it needs Create/Write on sss_remittance plus prvReadAccount. Only prvReadsss_remittance exists in any manifest today, so the create/write names are unverified. Run that tool as an administrator, or resolve the names from your environment and pass them with --add."
+  ]
+}

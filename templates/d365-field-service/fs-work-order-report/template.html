@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Work order service report</title>
+<style>
+  :root {
+    --brand-primary: #0F6E6E;
+    --brand-primary-dark: #0A5252;
+    --brand-tint: #E6F1F0;
+    --brand-ink: #1A1A1A;
+    --brand-muted: #666666;
+    --brand-rule: #D8E3E2;
+    --font-brand: "Lato", "Helvetica Neue", Arial, "Liberation Sans", sans-serif;
+  }
+  @page { size: Letter; margin: 0.6in 0.6in 0.7in 0.6in; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { font-family: var(--font-brand); font-size: 9.5pt; color: var(--brand-ink);
+    -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 18pt; }
+  .wordmark { font-weight: 900; font-size: 22pt; letter-spacing: -0.5pt; color: var(--brand-primary); }
+  .wordmark .accent { color: var(--brand-primary-dark); }
+  .doc-title { text-align: right; }
+  .doc-title .banner { display: inline-block; background: var(--brand-primary-dark); color: #fff;
+    font-weight: 700; font-size: 13pt; letter-spacing: 1pt; padding: 4pt 14pt; white-space: nowrap; }
+  .doc-title .ref { font-size: 9pt; color: var(--brand-muted); margin-top: 5pt; }
+  .parties { display: flex; gap: 18pt; margin-bottom: 16pt; }
+  .party { flex: 1; }
+  .label { font-size: 7.5pt; text-transform: uppercase; letter-spacing: 1pt;
+    color: var(--brand-primary); font-weight: 700; margin-bottom: 4pt; }
+  .party .name { font-weight: 700; font-size: 11pt; }
+  .party .sub { color: var(--brand-muted); font-size: 8.5pt; line-height: 1.5; margin-top: 2pt; }
+  .facts { width: 100%; border-collapse: collapse; margin-bottom: 16pt; break-inside: avoid; }
+  .facts td { border: 0.75pt solid var(--brand-rule); padding: 5pt 8pt; vertical-align: top; width: 25%; }
+  .facts td .k { font-size: 7.5pt; text-transform: uppercase; letter-spacing: 0.6pt; color: var(--brand-muted); }
+  .facts td .v { font-size: 9.5pt; font-weight: 600; }
+  h2 { font-size: 9pt; text-transform: uppercase; letter-spacing: 1pt; color: var(--brand-primary);
+    border-bottom: 1.5pt solid var(--brand-primary); padding-bottom: 3pt; margin: 16pt 0 7pt; }
+  .prose { font-size: 9.5pt; line-height: 1.5; white-space: pre-wrap; }
+  table.rows { width: 100%; border-collapse: collapse; margin-bottom: 6pt; }
+  table.rows thead { display: table-header-group; }
+  table.rows thead th { background: var(--brand-primary); color: #fff; font-size: 8pt;
+    text-transform: uppercase; letter-spacing: 0.5pt; text-align: left; padding: 5pt 8pt; }
+  table.rows thead th.num { text-align: right; }
+  table.rows tbody tr { break-inside: avoid; }
+  table.rows tbody td { padding: 5pt 8pt; border-bottom: 0.75pt solid var(--brand-rule); font-size: 9pt;
+    vertical-align: top; }
+  table.rows tbody td.num { text-align: right; white-space: nowrap; }
+  table.rows tbody tr:nth-child(even) td { background: var(--brand-tint); }
+  table.rows tfoot td { padding: 5pt 8pt; font-weight: 700; border-top: 1pt solid var(--brand-primary-dark); }
+  table.rows tfoot td.num { text-align: right; white-space: nowrap; }
+  .empty { padding: 8pt; color: var(--brand-muted); font-style: italic; }
+  .sub { color: var(--brand-muted); font-size: 8.5pt; }
+  .totals { width: 46%; margin-left: auto; margin-top: 10pt; break-inside: avoid; }
+  .totals tr td { padding: 4pt 10pt; }
+  .totals tr.grand td { border-top: 2pt solid var(--brand-primary-dark);
+    font-weight: 800; font-size: 12pt; color: var(--brand-primary-dark); }
+  .totals td.val { text-align: right; white-space: nowrap; }
+  .signoff { margin-top: 20pt; border: 1pt solid var(--brand-rule); padding: 10pt 12pt; break-inside: avoid; }
+  /* Bounded so a large capture cannot push the sign-off block onto its own page; the pen control
+     writes a wide, short image, so height is the constraint that matters. */
+  .signoff .signature { display: block; max-height: 62pt; max-width: 60%; margin-top: 6pt; }
+  .signoff .lines { display: flex; gap: 20pt; margin-top: 10pt; }
+  .signoff .lines div { flex: 1; border-top: 0.75pt solid var(--brand-ink); padding-top: 3pt;
+    font-size: 8pt; color: var(--brand-muted); }
+  .footer { margin-top: 20pt; padding-top: 8pt; border-top: 0.75pt solid var(--brand-rule);
+    font-size: 8pt; color: var(--brand-muted); line-height: 1.6; break-inside: avoid; }
+  .page-break { break-before: page; }
+</style>
+</head>
+<body>
+{{#each msdyn_workorder}}
+  <div class="{{#unless @first}}page-break{{/unless}}">
+
+  <div class="header">
+    <div>
+      <div class="wordmark">Simple<span class="accent">Smooth</span>Safe</div>
+    </div>
+    <div class="doc-title">
+      <span class="banner">SERVICE REPORT</span>
+      <div class="ref">Work order {{msdyn_name}} &middot; {{../todayLong}}</div>
+    </div>
+  </div>
+
+  <div class="parties">
+    <div class="party">
+      <div class="label">Customer</div>
+      {{#with account.0}}
+      <div class="name">{{name}}</div>
+      <div class="sub">
+        {{#if accountnumber}}Account #{{accountnumber}}<br>{{/if}}
+        {{#if address1_composite}}{{address1_composite}}<br>{{/if}}
+        {{#if telephone1}}{{telephone1}}{{/if}}
+      </div>
+      {{/with}}
+    </div>
+    <div class="party">
+      <div class="label">Service location</div>
+      <div class="name">{{#if msdyn_addressname}}{{msdyn_addressname}}{{else}}&mdash;{{/if}}</div>
+      <div class="sub">
+        {{#if msdyn_address1}}{{msdyn_address1}}<br>{{/if}}
+        {{#if msdyn_address2}}{{msdyn_address2}}<br>{{/if}}
+        {{#if msdyn_address3}}{{msdyn_address3}}<br>{{/if}}
+        {{msdyn_city}} {{msdyn_stateorprovince}} {{msdyn_postalcode}}<br>
+        {{#if msdyn_country}}{{msdyn_country}}<br>{{/if}}
+        {{#if msdyn_phonenumber}}{{msdyn_phonenumber}}{{/if}}
+      </div>
+    </div>
+  </div>
+
+  <table class="facts">
+    <tr>
+      <td><div class="k">Work order</div><div class="v">{{msdyn_name}}</div></td>
+      <td><div class="k">Type</div><div class="v">{{#if [msdyn_workordertype@name]}}{{[msdyn_workordertype@name]}}{{else}}&mdash;{{/if}}</div></td>
+      <td><div class="k">System status</div><div class="v">{{#if [msdyn_systemstatus@formatted]}}{{[msdyn_systemstatus@formatted]}}{{else}}&mdash;{{/if}}</div></td>
+      <td><div class="k">Priority</div><div class="v">{{#if [msdyn_priority@name]}}{{[msdyn_priority@name]}}{{else}}&mdash;{{/if}}</div></td>
+    </tr>
+    <tr>
+      <td><div class="k">Trade</div><div class="v">{{#if [msdyn_trade@name]}}{{[msdyn_trade@name]}}{{else}}&mdash;{{/if}}</div></td>
+      <td><div class="k">Territory</div><div class="v">{{#if [msdyn_serviceterritory@name]}}{{[msdyn_serviceterritory@name]}}{{else}}&mdash;{{/if}}</div></td>
+      <td><div class="k">Promised</div><div class="v">{{formatDate msdyn_timefrompromised "M/d/yyyy h:mm tt"}}</div></td>
+      <td><div class="k">Estimated duration</div><div class="v">{{#if durations.estimatedFormatted}}{{durations.estimatedFormatted}}{{else}}&mdash;{{/if}}</div></td>
+    </tr>
+    <tr>
+      <td><div class="k">First arrived</div><div class="v">{{formatDate msdyn_firstarrivedon "M/d/yyyy h:mm tt"}}</div></td>
+      <td><div class="k">Completed</div><div class="v">{{formatDate msdyn_completedon "M/d/yyyy h:mm tt"}}</div></td>
+      <td><div class="k">Closed</div><div class="v">{{formatDate msdyn_timeclosed "M/d/yyyy h:mm tt"}}</div></td>
+      <td>
+        <div class="k">Actual duration</div>
+        <div class="v">{{#if durations.actualFormatted}}{{durations.actualFormatted}}{{else}}&mdash;{{/if}}</div>
+        <div class="sub">{{#if durations.varianceFormatted}}{{durations.varianceFormatted}} vs estimate{{else}}On estimate{{/if}}</div>
+      </td>
+    </tr>
+  </table>
+
+  {{#with msdyn_customerasset.0}}
+  <h2>Asset serviced</h2>
+  <table class="facts">
+    <tr>
+      <td><div class="k">Asset</div><div class="v">{{msdyn_name}}</div></td>
+      <td><div class="k">Asset tag</div><div class="v">{{#if msdyn_assettag}}{{msdyn_assettag}}{{else}}&mdash;{{/if}}</div></td>
+      <td><div class="k">Product</div><div class="v">{{#if [msdyn_product@name]}}{{[msdyn_product@name]}}{{else}}&mdash;{{/if}}</div></td>
+      <td><div class="k">Category</div><div class="v">{{#if [msdyn_customerassetcategory@name]}}{{[msdyn_customerassetcategory@name]}}{{else}}&mdash;{{/if}}</div></td>
+    </tr>
+    <tr>
+      <td><div class="k">Device ID</div><div class="v">{{#if msdyn_deviceid}}{{msdyn_deviceid}}{{else}}&mdash;{{/if}}</div></td>
+      <td><div class="k">Functional location</div><div class="v">{{#if [msdyn_functionallocation@name]}}{{[msdyn_functionallocation@name]}}{{else}}&mdash;{{/if}}</div></td>
+      <td><div class="k">Parent asset</div><div class="v">{{#if [msdyn_parentasset@name]}}{{[msdyn_parentasset@name]}}{{else}}&mdash;{{/if}}</div></td>
+      <td><div class="k">Manufactured</div><div class="v">{{formatDate msdyn_manufacturingdate "M/d/yyyy"}}</div></td>
+    </tr>
+  </table>
+  {{/with}}
+
+  {{#if msdyn_workordersummary}}
+  <h2>Work performed</h2>
+  <div class="prose">{{msdyn_workordersummary}}</div>
+  {{/if}}
+
+  {{#if msdyn_instructions}}
+  <h2>Instructions</h2>
+  <div class="prose">{{msdyn_instructions}}</div>
+  {{/if}}
+
+  <h2>Incidents addressed</h2>
+  <table class="rows">
+    <thead>
+      <tr>
+        <th>Incident</th>
+        <th>Type</th>
+        <th>Asset</th>
+        <th>Resolution</th>
+        <th class="num">Estimated</th>
+        <th class="num">Tasks %</th>
+        <th class="num">Resolved</th>
+      </tr>
+    </thead>
+    <tbody>
+      {{#each msdyn_workorderincident}}
+      <tr>
+        <td>
+          {{msdyn_name}}
+          {{#if msdyn_description}}<div class="sub">{{msdyn_description}}</div>{{/if}}
+        </td>
+        <td>{{#if [msdyn_incidenttype@name]}}{{[msdyn_incidenttype@name]}}{{else}}&mdash;{{/if}}</td>
+        <td>{{#if [msdyn_customerasset@name]}}{{[msdyn_customerasset@name]}}{{else}}&mdash;{{/if}}</td>
+        <td>{{#if [msdyn_primaryresolution@name]}}{{[msdyn_primaryresolution@name]}}{{else}}&mdash;{{/if}}</td>
+        <td class="num">{{#if estimatedFormatted}}{{estimatedFormatted}}{{else}}&mdash;{{/if}}</td>
+        <td class="num">{{number msdyn_taskspercentcompleted 0}}</td>
+        <td class="num">{{#if [msdyn_incidentresolved@formatted]}}{{[msdyn_incidentresolved@formatted]}}{{else}}&mdash;{{/if}}</td>
+      </tr>
+      {{else}}
+      <tr><td class="empty" colspan="7">No incidents recorded on this work order.</td></tr>
+      {{/each}}
+    </tbody>
+  </table>
+
+  <h2>Service tasks</h2>
+  <table class="rows">
+    <thead>
+      <tr>
+        <th>Task</th>
+        <th>Task type</th>
+        <th class="num">Estimated</th>
+        <th class="num">Actual</th>
+        <th class="num">% complete</th>
+      </tr>
+    </thead>
+    <tbody>
+      {{#each msdyn_workorderservicetask}}
+      <tr>
+        <td>
+          {{msdyn_name}}
+          {{#if msdyn_description}}<div class="sub">{{msdyn_description}}</div>{{/if}}
+        </td>
+        <td>{{#if [msdyn_tasktype@name]}}{{[msdyn_tasktype@name]}}{{else}}&mdash;{{/if}}</td>
+        <td class="num">{{#if estimatedFormatted}}{{estimatedFormatted}}{{else}}&mdash;{{/if}}</td>
+        <td class="num">{{#if durationFormatted}}{{durationFormatted}}{{else}}&mdash;{{/if}}</td>
+        <td class="num">{{number msdyn_percentcomplete 0}}</td>
+      </tr>
+      {{else}}
+      <tr><td class="empty" colspan="5">No service tasks recorded.</td></tr>
+      {{/each}}
+    </tbody>
+    <!--
+      No minute subtotal row here. The work-order roll-up (estimated / actual / variance) is in the
+      facts table above, computed by FieldServiceEnricher from ONE dataset — service tasks, service
+      lines and bookings all describe the same visit, so a {{sum}} per table invited the reader to
+      add them together and triple-count the job.
+    -->
+  </table>
+
+  <h2>Services (labour)</h2>
+  <table class="rows">
+    <thead>
+      <tr>
+        <th>Service</th>
+        <th>Unit</th>
+        <th class="num">Estimated</th>
+        <th class="num">Duration</th>
+        <th class="num">Billed</th>
+        <th class="num">Unit price</th>
+        <th class="num">Amount</th>
+      </tr>
+    </thead>
+    <tbody>
+      {{#each msdyn_workorderservice}}
+      <tr>
+        <td>
+          {{#if [msdyn_service@name]}}{{[msdyn_service@name]}}{{else}}{{msdyn_name}}{{/if}}
+          {{#if msdyn_description}}<div class="sub">{{msdyn_description}}</div>{{/if}}
+        </td>
+        <td>{{#if [msdyn_unit@name]}}{{[msdyn_unit@name]}}{{else}}&mdash;{{/if}}</td>
+        <td class="num">{{#if estimatedFormatted}}{{estimatedFormatted}}{{else}}&mdash;{{/if}}</td>
+        <td class="num">{{#if durationFormatted}}{{durationFormatted}}{{else}}&mdash;{{/if}}</td>
+        <td class="num">{{#if billedFormatted}}{{billedFormatted}}{{else}}&mdash;{{/if}}</td>
+        <td class="num">{{currency msdyn_unitamount}}</td>
+        <td class="num">{{currency msdyn_totalamount}}</td>
+      </tr>
+      {{else}}
+      <tr><td class="empty" colspan="7">No services recorded.</td></tr>
+      {{/each}}
+    </tbody>
+    <tfoot>
+      <tr>
+        <td colspan="5">Labour subtotal</td>
+        <td class="num"></td>
+        <td class="num">{{currency totals.labour}}</td>
+      </tr>
+    </tfoot>
+  </table>
+
+  <h2>Products &amp; parts</h2>
+  <table class="rows">
+    <thead>
+      <tr>
+        <th>Product</th>
+        <th>Unit</th>
+        <th class="num">Est. qty</th>
+        <th class="num">Qty used</th>
+        <th class="num">Qty billed</th>
+        <th class="num">Unit price</th>
+        <th class="num">Amount</th>
+      </tr>
+    </thead>
+    <tbody>
+      {{#each msdyn_workorderproduct}}
+      <tr>
+        <td>
+          {{#if [msdyn_product@name]}}{{[msdyn_product@name]}}{{else}}{{msdyn_name}}{{/if}}
+          {{#if msdyn_description}}<div class="sub">{{msdyn_description}}</div>{{/if}}
+        </td>
+        <td>{{#if [msdyn_unit@name]}}{{[msdyn_unit@name]}}{{else}}&mdash;{{/if}}</td>
+        <td class="num">{{number msdyn_estimatequantity}}</td>
+        <td class="num">{{number msdyn_quantity}}</td>
+        <td class="num">{{number msdyn_qtytobill}}</td>
+        <td class="num">{{currency msdyn_unitamount}}</td>
+        <td class="num">{{currency msdyn_totalamount}}</td>
+      </tr>
+      {{else}}
+      <tr><td class="empty" colspan="7">No products or parts consumed.</td></tr>
+      {{/each}}
+    </tbody>
+    <tfoot>
+      <tr>
+        <td colspan="3">Parts subtotal</td>
+        <td class="num">{{number (sum msdyn_workorderproduct "msdyn_quantity")}}</td>
+        <td class="num">{{number (sum msdyn_workorderproduct "msdyn_qtytobill")}}</td>
+        <td class="num"></td>
+        <td class="num">{{currency totals.parts}}</td>
+      </tr>
+    </tfoot>
+  </table>
+
+  <h2>Bookings</h2>
+  <table class="rows">
+    <thead>
+      <tr>
+        <th>Resource</th>
+        <th>Status</th>
+        <th class="num">Start</th>
+        <th class="num">End</th>
+        <th class="num">Arrived</th>
+        <th class="num">Travel min</th>
+        <th class="num">Duration</th>
+      </tr>
+    </thead>
+    <tbody>
+      {{#each bookableresourcebooking}}
+      <tr>
+        <td>{{#if [resource@name]}}{{[resource@name]}}{{else}}{{name}}{{/if}}</td>
+        <td>{{#if [bookingstatus@name]}}{{[bookingstatus@name]}}{{else}}&mdash;{{/if}}</td>
+        <td class="num">{{formatDate starttime "M/d/yyyy h:mm tt"}}</td>
+        <td class="num">{{formatDate endtime "M/d/yyyy h:mm tt"}}</td>
+        <td class="num">{{formatDate msdyn_actualarrivaltime "M/d/yyyy h:mm tt"}}</td>
+        <td class="num">{{number msdyn_actualtravelduration 0}}</td>
+        <td class="num">{{#if durationFormatted}}{{durationFormatted}}{{else}}&mdash;{{/if}}</td>
+      </tr>
+      {{else}}
+      <tr><td class="empty" colspan="7">No bookings recorded.</td></tr>
+      {{/each}}
+    </tbody>
+    <tfoot>
+      <tr>
+        <td colspan="5">Total travel</td>
+        <td class="num">{{number (sum bookableresourcebooking "msdyn_actualtravelduration") 0}}</td>
+        <td class="num"></td>
+      </tr>
+    </tfoot>
+  </table>
+
+  <table class="totals">
+    <tr><td>Labour</td><td class="val">{{currency totals.labour}}</td></tr>
+    <tr><td>Products &amp; parts</td><td class="val">{{currency totals.parts}}</td></tr>
+    <tr><td>Lines subtotal</td><td class="val">{{currency totals.grandTotal}}</td></tr>
+    <tr><td>Sales tax</td><td class="val">{{currency msdyn_totalsalestax}}</td></tr>
+    <tr class="grand"><td>Total</td><td class="val">{{currency msdyn_totalamount}}</td></tr>
+  </table>
+
+  {{#if msdyn_followuprequired}}
+  <h2>Follow-up required</h2>
+  <div class="prose">{{#if msdyn_followupnote}}{{msdyn_followupnote}}{{else}}A follow-up visit is required for this work order.{{/if}}</div>
+  {{/if}}
+
+  <div class="signoff">
+    <div class="label">Customer sign-off</div>
+    <!--
+      The captured signature is bookableresourcebooking.msdyn_signature, a Memo the mobile pen
+      control writes the image into directly. FieldServiceEnricher resolves the first booking that
+      carries one into a data URI; the helper returns "" for anything that is not a renderable
+      image, so an unsigned work order falls through to the ruled lines below rather than showing
+      a broken image.
+    -->
+    {{#if signature}}
+    <img class="signature" src="{{signature}}" alt="Customer signature">
+    {{/if}}
+    <div class="lines">
+      <div>Customer name (print)</div>
+      <div>Signature</div>
+      <div>Date</div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <div>Work order {{msdyn_name}} &middot; report generated {{../todayLong}}. Figures shown are as recorded on the work order at the time of generation.</div>
+  </div>
+
+  </div>
+{{/each}}
+</body>
+</html>

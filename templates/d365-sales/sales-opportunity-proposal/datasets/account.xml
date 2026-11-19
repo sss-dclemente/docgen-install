@@ -1,0 +1,22 @@
+<fetch distinct="true">
+  <entity name="account">
+    <attribute name="accountid" alias="parentaccountid" />
+    <attribute name="name" />
+    <attribute name="accountnumber" />
+    <attribute name="telephone1" />
+    <attribute name="emailaddress1" />
+    <attribute name="address1_composite" />
+    <link-entity name="opportunity" from="parentaccountid" to="accountid" link-type="inner" alias="opp">
+      <filter type="and">
+        <condition attribute="opportunityid" operator="in">
+          <value>@entityId@</value>
+        </condition>
+      </filter>
+    </link-entity>
+    <link-entity name="contact" from="contactid" to="primarycontactid" link-type="outer" alias="pc">
+      <attribute name="fullname" alias="primarycontact.fullname" />
+      <attribute name="jobtitle" alias="primarycontact.jobtitle" />
+      <attribute name="emailaddress1" alias="primarycontact.email" />
+    </link-entity>
+  </entity>
+</fetch>

@@ -1,0 +1,25 @@
+<fetch>
+  <entity name="msdyn_agreement">
+    <attribute name="msdyn_agreementid" />
+    <attribute name="msdyn_name" />
+    <attribute name="msdyn_description" />
+    <attribute name="msdyn_startdate" />
+    <attribute name="msdyn_enddate" />
+    <attribute name="msdyn_duration" />
+    <attribute name="msdyn_systemstatus" />
+    <attribute name="msdyn_substatus" />
+    <attribute name="msdyn_serviceaccount" />
+    <attribute name="msdyn_billingaccount" />
+    <attribute name="msdyn_serviceterritory" />
+    <attribute name="msdyn_pricelist" />
+    <attribute name="msdyn_salestaxcode" />
+    <attribute name="msdyn_taxable" />
+    <attribute name="msdyn_agreementrecordgeneration" />
+    <attribute name="msdyn_datecanceled" />
+    <attribute name="createdon" />
+    <attribute name="statecode" />
+    <filter type="and">
+      <condition attribute="msdyn_agreementid" operator="eq" value="@entityId@" />
+    </filter>
+  </entity>
+</fetch>

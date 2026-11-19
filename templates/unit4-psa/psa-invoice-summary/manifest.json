@@ -1,0 +1,16 @@
+{
+  "code": "psa-invoice-summary",
+  "name": "Unit4 PSA - Invoice Summary",
+  "family": "invoice",
+  "targetEntity": "invoice",
+  "fileNamePattern": "Invoice_{{invoice.0.invoicenumber}}_Summary",
+  "datasets": [
+    {
+      "name": "invoice",
+      "order": 0,
+      "parentDataset": null,
+      "parentKeyField": null,
+      "fetchXmlFile": "datasets/invoice.xml"
+    }
+  ]
+}

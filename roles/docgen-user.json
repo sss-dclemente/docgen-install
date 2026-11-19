@@ -1,0 +1,14 @@
+{
+  "role": "SSS DocGen User",
+  "description": "DocGen END-USER role — the minimum for someone who presses Generate. Additive: assign it ON TOP of the person's ordinary business role, never instead of it. Two privileges, both demonstrated by the code: prvReadsss_documenttemplate is the custom API's executeprivilegename (solution/src/CustomAPIs/sss_GenerateDocument/customapi.xml) and is also what the command-bar web resource needs to list/pick templates; prvReadEnvironmentVariableValue is needed because the plugin runs as the CALLING user (GenerateDocumentPlugin.cs: CreateOrganizationService(context.UserId)) and reads its configuration with RetrieveEnvironmentVariableValue as that user (DocGenApiClient.GetEnvironmentVariable). That second privilege exposes sss_DocGenClientSecret while the environment is still on the plain-text ClientSecret auth mode — see docs/security-and-compliance.md 4.4. It does NOT grant read on any business table: with Caller:Mode=Enforce the caller still needs read on the root record through their own business role. Not the same as the render role (roles/unit4-psa.json, roles/practice-pro-365.json), which belongs to the application user.",
+  "privileges": [
+    "prvReadEnvironmentVariableValue",
+    "prvReadsss_documenttemplate"
+  ],
+  "tables": {},
+  "notes": [
+    "Every name here is taken verbatim from the render manifests (prvReadsss_documenttemplate) or from the exact spelling the repository documents for the environment-variable privilege (docs/security-and-compliance.md 4.4, infra/setup-dataverse.ps1). prvReadEnvironmentVariableValue appears in no manifest, so it has not been checked against live metadata by this repository; sync-role fails the run, rather than skipping it, if the environment does not resolve it.",
+    "OPEN, unverified: RetrieveEnvironmentVariableValue may also require read on the environment variable DEFINITION table (prvReadEnvironmentVariableDefinition is the expected name). It is not listed because no file here confirms the name or the requirement. If the first render as a plain user fails reading a variable, resolve the name in your own environment and pass it with --add.",
+    "Also needed but deliberately not in this manifest, because they are platform baseline and come with the ordinary user role: access to the model-driven app that hosts the command bar, and read on the target business table for the record being rendered."
+  ]
+}

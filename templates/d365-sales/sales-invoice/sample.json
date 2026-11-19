@@ -1,0 +1,133 @@
+{
+  "invoice": [
+    {
+      "invoiceid": "8b3e4c32-6d9a-4e5c-9f43-2c7a3d4e5f01",
+      "invoicenumber": "INV-02291-B7Q4",
+      "name": "October services and hardware",
+      "description": "Wireless refresh, Building 2.",
+      "customerid": "5d1a9f42-3c4d-4e7f-8a81-2c3d4e5f6a03",
+      "customerid@name": "Contoso Pharmaceuticals",
+      "createdon": "2026-11-02T16:05:00Z",
+      "createdon@formatted": "11/2/2026 8:05 AM",
+      "duedate": "2026-12-02T00:00:00",
+      "datedelivered": "2026-10-29T00:00:00",
+      "paymenttermscode": 2,
+      "paymenttermscode@formatted": "Net 30",
+      "shippingmethodcode": 2,
+      "shippingmethodcode@formatted": "DHL",
+      "billto_name": "Contoso Pharmaceuticals - Accounts Payable",
+      "billto_line1": "1 Research Park Drive",
+      "billto_line2": "Mail Stop 4B",
+      "billto_line3": "Attn: Invoice Processing",
+      "billto_city": "Raleigh",
+      "billto_stateorprovince": "NC",
+      "billto_postalcode": "27606",
+      "billto_country": "United States",
+      "billto_telephone": "+1 919 555 0170",
+      "shipto_name": "Contoso Pharmaceuticals - Building 2",
+      "shipto_line1": "15 Research Park Drive",
+      "shipto_line2": "Loading Dock C",
+      "shipto_line3": "Receiving",
+      "shipto_city": "Raleigh",
+      "shipto_stateorprovince": "NC",
+      "shipto_postalcode": "27606",
+      "shipto_country": "United States",
+      "totallineitemamount": 7942.0,
+      "totallineitemdiscountamount": 224.0,
+      "discountamount": 0.0,
+      "discountpercentage": 0,
+      "totaldiscountamount": 224.0,
+      "totalamountlessfreight": 7942.0,
+      "freightamount": 85.0,
+      "totaltax": 575.79,
+      "totalamount": 8602.79,
+      "txcurrency": {
+        "code": "USD",
+        "symbol": "$",
+        "name": "US Dollar"
+      },
+      "shipToAddress": "15 Research Park Drive, Loading Dock C, Receiving, Raleigh, NC 27606, United States",
+      "billToAddress": "1 Research Park Drive, Mail Stop 4B, Attn: Invoice Processing, Raleigh, NC 27606, United States",
+      "invoicedetail": [
+        {
+          "invoicedetailid": "8b3e4c32-6d9a-4e5c-9f43-2c7a3d4e6001",
+          "invoiceid": "8b3e4c32-6d9a-4e5c-9f43-2c7a3d4e5f01",
+          "lineitemnumber": 1,
+          "invoiceid@name": "October services and hardware",
+          "productname": "Managed Wi-Fi access point AP-6E",
+          "productdescription": "Tri-band Wi-Fi 6E, PoE+",
+          "description": "Serials AP6E-22871 to AP6E-22886.",
+          "quantity": 16.0,
+          "quantityshipped": 16.0,
+          "uomid": "9a1b2c3d-0000-4000-8000-000000000101",
+          "uomid@name": "Each",
+          "priceperunit": 389.0,
+          "manualdiscountamount": 224.0,
+          "actualdeliveryon": "2026-10-28T00:00:00",
+          "shippingtrackingnumber": "1Z 999 AA1 01 2345 6784",
+          "baseamount": 6224.0,
+          "tax": 435.0,
+          "extendedamount": 6435.0
+        },
+        {
+          "invoicedetailid": "8b3e4c32-6d9a-4e5c-9f43-2c7a3d4e6002",
+          "invoiceid": "8b3e4c32-6d9a-4e5c-9f43-2c7a3d4e5f01",
+          "lineitemnumber": 2,
+          "invoiceid@name": "October services and hardware",
+          "productname": "Network monitoring subscription",
+          "productdescription": "Per-device monthly monitoring",
+          "quantity": 16.0,
+          "quantityshipped": 16.0,
+          "uomid": "9a1b2c3d-0000-4000-8000-000000000106",
+          "uomid@name": "Month",
+          "priceperunit": 12.0,
+          "manualdiscountamount": 0.0,
+          "baseamount": 192.0,
+          "tax": 13.92,
+          "extendedamount": 205.92
+        },
+        {
+          "invoicedetailid": "8b3e4c32-6d9a-4e5c-9f43-2c7a3d4e6003",
+          "invoiceid": "8b3e4c32-6d9a-4e5c-9f43-2c7a3d4e5f01",
+          "lineitemnumber": 3,
+          "invoiceid@name": "October services and hardware",
+          "productname": "Site survey and installation",
+          "quantity": 14.0,
+          "quantityshipped": 14.0,
+          "uomid": "9a1b2c3d-0000-4000-8000-000000000102",
+          "uomid@name": "Hour",
+          "priceperunit": 125.0,
+          "manualdiscountamount": 0.0,
+          "actualdeliveryon": "2026-10-29T00:00:00",
+          "baseamount": 1750.0,
+          "tax": 126.87,
+          "extendedamount": 1876.87
+        }
+      ],
+      "account": [
+        {
+          "customerid": "5d1a9f42-3c4d-4e7f-8a81-2c3d4e5f6a03",
+          "name": "Contoso Pharmaceuticals",
+          "accountnumber": "CON-11872",
+          "telephone1": "+1 919 555 0100",
+          "emailaddress1": "payables@contoso-pharma.example",
+          "address1_composite": "1 Research Park Drive\r\nRaleigh, NC 27606\r\nUnited States",
+          "primarycontact": {
+            "fullname": "Jordan Ellis",
+            "jobtitle": "IT Infrastructure Lead",
+            "email": "jordan.ellis@contoso-pharma.example"
+          }
+        }
+      ],
+      "totals": {
+        "lineSubtotal": 8517.79,
+        "lineCount": 3,
+        "totalQuantity": 46.0,
+        "effectiveTotal": 8602.79
+      },
+      "expiry": null
+    }
+  ],
+  "today": "2026-11-16",
+  "todayLong": "November 16, 2026"
+}

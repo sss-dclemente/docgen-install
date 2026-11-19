@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Entitlement statement</title>
+<style>
+  :root {
+    --brand-primary: #0F6E6E;
+    --brand-primary-dark: #0A5252;
+    --brand-tint: #E6F1F0;
+    --brand-ink: #1A1A1A;
+    --brand-muted: #666666;
+    --brand-rule: #D8E3E2;
+    --font-brand: "Lato", "Helvetica Neue", Arial, "Liberation Sans", sans-serif;
+  }
+  @page { size: Letter; margin: 0.6in 0.6in 0.7in 0.6in; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { font-family: var(--font-brand); font-size: 10pt; color: var(--brand-ink);
+    -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20pt; }
+  .wordmark { font-weight: 900; font-size: 22pt; letter-spacing: -0.5pt; color: var(--brand-primary); }
+  .wordmark .accent { color: var(--brand-primary-dark); }
+  .doc-title { text-align: right; }
+  .doc-title .banner { display: inline-block; background: var(--brand-primary-dark); color: #fff;
+    font-weight: 700; font-size: 13pt; letter-spacing: 1pt; padding: 4pt 14pt; white-space: nowrap; }
+  .doc-title .ref { font-size: 8.5pt; color: var(--brand-muted); margin-top: 4pt; }
+  h1.ent-title { font-size: 15pt; font-weight: 800; color: var(--brand-primary-dark); margin-bottom: 2pt; }
+  .sub { color: var(--brand-muted); font-size: 9pt; line-height: 1.5; margin-top: 2pt; }
+  .section { margin-bottom: 18pt; break-inside: avoid; }
+  .section > .label { font-size: 7.5pt; text-transform: uppercase; letter-spacing: 1pt;
+    color: var(--brand-primary); font-weight: 700; margin-bottom: 5pt;
+    border-bottom: 0.75pt solid var(--brand-rule); padding-bottom: 3pt; }
+  .cols { display: flex; gap: 22pt; }
+  .cols > div { flex: 1; }
+  table.facts { width: 100%; border-collapse: collapse; }
+  table.facts td { padding: 3pt 0; font-size: 9.5pt; vertical-align: top; }
+  table.facts td.k { color: var(--brand-muted); width: 48%; }
+  .terms { display: flex; gap: 12pt; margin-top: 4pt; }
+  .terms .box { flex: 1; background: var(--brand-tint); padding: 10pt 12pt;
+    border-left: 3pt solid var(--brand-primary); }
+  .terms .box .n { font-size: 18pt; font-weight: 800; color: var(--brand-primary-dark); }
+  .terms .box .c { font-size: 7.5pt; text-transform: uppercase; letter-spacing: 1pt;
+    color: var(--brand-muted); font-weight: 700; }
+  table.rows { width: 100%; border-collapse: collapse; }
+  table.rows thead { display: table-header-group; }
+  table.rows thead th { background: var(--brand-primary); color: #fff; font-size: 8.5pt;
+    text-transform: uppercase; letter-spacing: 0.5pt; text-align: left; padding: 6pt 8pt; }
+  table.rows thead th.num { text-align: right; }
+  table.rows tbody tr { break-inside: avoid; }
+  table.rows tbody td { padding: 6pt 8pt; border-bottom: 0.75pt solid var(--brand-rule);
+    font-size: 9pt; vertical-align: top; }
+  table.rows tbody td.num { text-align: right; white-space: nowrap; }
+  table.rows tbody td.date { white-space: nowrap; }
+  table.rows tbody tr:nth-child(even) td { background: var(--brand-tint); }
+  table.rows tfoot td { padding: 7pt 8pt; font-weight: 800; font-size: 9.5pt;
+    border-top: 2pt solid var(--brand-primary-dark); color: var(--brand-primary-dark); }
+  table.rows tfoot td.num { text-align: right; white-space: nowrap; }
+  .empty { padding: 10pt 8pt; color: var(--brand-muted); font-style: italic; font-size: 9pt; }
+  .note { font-size: 8.5pt; color: var(--brand-muted); margin-top: 6pt; line-height: 1.5; }
+  .footer { margin-top: 24pt; padding-top: 10pt; border-top: 0.75pt solid var(--brand-rule);
+    font-size: 8.5pt; color: var(--brand-muted); line-height: 1.6; break-inside: avoid; }
+  .page-break { break-before: page; }
+</style>
+</head>
+<body>
+  {{#each entitlement}}
+  {{#unless @first}}<div class="page-break"></div>{{/unless}}
+
+  <div class="header">
+    <div>
+      <div class="wordmark">Simple<span class="accent">Smooth</span>Safe</div>
+    </div>
+    <div class="doc-title">
+      <span class="banner">ENTITLEMENT STATEMENT</span>
+      <div class="ref">{{formatDate startdate "MMM d, yyyy"}} &ndash; {{formatDate enddate "MMM d, yyyy"}}</div>
+    </div>
+  </div>
+
+  <h1 class="ent-title">{{name}}</h1>
+  <div class="sub">{{[customerid@name]}}{{#if emailaddress}} &middot; {{emailaddress}}{{/if}}</div>
+
+  <div class="section">
+    <div class="label">Terms</div>
+    <div class="terms">
+      <div class="box"><div class="n">{{number totalterms}}</div><div class="c">Total terms</div></div>
+      <div class="box"><div class="n">{{number remainingterms}}</div><div class="c">Remaining terms</div></div>
+      <div class="box"><div class="n">{{number (sum incident "actualserviceunits")}}</div><div class="c">Service units used</div></div>
+    </div>
+    <div class="note">Allocation type: {{[allocationtypecode@formatted]}}. Terms are decreased on
+      {{[decreaseremainingon@formatted]}}.</div>
+  </div>
+
+  <div class="section">
+    <div class="label">Entitlement detail</div>
+    <div class="cols">
+      <div>
+        <table class="facts">
+          <tr><td class="k">Status</td><td>{{#if [statuscode@formatted]}}{{[statuscode@formatted]}}{{else}}{{[statecode@formatted]}}{{/if}}</td></tr>
+          <tr><td class="k">Start date</td><td>{{formatDate startdate "MMM d, yyyy"}}</td></tr>
+          <tr><td class="k">End date</td><td>{{formatDate enddate "MMM d, yyyy"}}</td></tr>
+          <tr><td class="k">Default entitlement</td><td>{{#if isdefault}}Yes{{else}}No{{/if}}</td></tr>
+        </table>
+      </div>
+      <div>
+        <table class="facts">
+          <tr><td class="k">SLA</td><td>{{[slaid@name]}}</td></tr>
+          <tr><td class="k">Template</td><td>{{[entitlementtemplateid@name]}}</td></tr>
+          <tr><td class="k">Knowledge base access</td><td>{{[kbaccesslevel@formatted]}}</td></tr>
+          <tr><td class="k">Restrict on terms</td><td>{{#if restrictcasecreation}}Yes{{else}}No{{/if}}</td></tr>
+        </table>
+      </div>
+      <div>
+        <table class="facts">
+          <tr><td class="k">Owner</td><td>{{[ownerid@name]}}</td></tr>
+          <tr><td class="k">Created</td><td>{{formatDate createdon "MMM d, yyyy"}}</td></tr>
+        </table>
+      </div>
+    </div>
+    {{#if description}}<div class="note">{{description}}</div>{{/if}}
+  </div>
+
+  <div class="section">
+    <div class="label">Channel allocation</div>
+    <table class="rows">
+      <thead>
+        <tr>
+          <th>Channel</th>
+          <th>Name</th>
+          <th class="num">Total terms</th>
+          <th class="num">Remaining terms</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{#each entitlementchannel}}
+        <tr>
+          <td>{{[channel@formatted]}}</td>
+          <td>{{name}}</td>
+          <td class="num">{{number totalterms}}</td>
+          <td class="num">{{number remainingterms}}</td>
+        </tr>
+        {{else}}
+        <tr><td class="empty" colspan="4">No per-channel terms are defined on this entitlement.</td></tr>
+        {{/each}}
+      </tbody>
+      <tfoot>
+        <tr>
+          <td colspan="2">Total</td>
+          <td class="num">{{number (sum entitlementchannel "totalterms")}}</td>
+          <td class="num">{{number (sum entitlementchannel "remainingterms")}}</td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+
+  <div class="section">
+    <div class="label">Cases consumed against this entitlement</div>
+    <table class="rows">
+      <thead>
+        <tr>
+          <th class="date">Created</th>
+          <th>Case</th>
+          <th>Title</th>
+          <th>Origin</th>
+          <th>Status</th>
+          <th class="num">Service units</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{#each incident}}
+        <tr>
+          <td class="date">{{formatDate createdon "MMM d, yyyy"}}</td>
+          <td>{{ticketnumber}}</td>
+          <td>{{title}}</td>
+          <td>{{[caseorigincode@formatted]}}</td>
+          <td>{{#if [statuscode@formatted]}}{{[statuscode@formatted]}}{{else}}{{[statecode@formatted]}}{{/if}}</td>
+          <td class="num">{{number actualserviceunits}}</td>
+        </tr>
+        {{else}}
+        <tr><td class="empty" colspan="6">No cases have been raised against this entitlement.</td></tr>
+        {{/each}}
+      </tbody>
+      <tfoot>
+        <tr>
+          <td colspan="5">Total service units</td>
+          <td class="num">{{number (sum incident "actualserviceunits")}}</td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+
+  <div class="footer">
+    <div>Entitlement statement generated {{../todayLong}}. Remaining terms are the values held on the
+      entitlement record and reflect every case decremented against it to date.</div>
+  </div>
+  {{/each}}
+</body>
+</html>

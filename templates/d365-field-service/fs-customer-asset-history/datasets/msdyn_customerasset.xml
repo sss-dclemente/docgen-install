@@ -1,0 +1,23 @@
+<fetch>
+  <entity name="msdyn_customerasset">
+    <attribute name="msdyn_customerassetid" />
+    <attribute name="msdyn_name" />
+    <attribute name="msdyn_assettag" />
+    <attribute name="msdyn_deviceid" />
+    <attribute name="msdyn_account" />
+    <attribute name="msdyn_product" />
+    <attribute name="msdyn_customerassetcategory" />
+    <attribute name="msdyn_functionallocation" />
+    <attribute name="msdyn_parentasset" />
+    <attribute name="msdyn_masterasset" />
+    <attribute name="msdyn_manufacturingdate" />
+    <attribute name="msdyn_registrationstatus" />
+    <attribute name="msdyn_latitude" />
+    <attribute name="msdyn_longitude" />
+    <attribute name="createdon" />
+    <attribute name="statecode" />
+    <filter type="and">
+      <condition attribute="msdyn_customerassetid" operator="eq" value="@entityId@" />
+    </filter>
+  </entity>
+</fetch>

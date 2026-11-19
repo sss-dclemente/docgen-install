@@ -1,0 +1,132 @@
+{
+  "msdyn_agreement": [
+    {
+      "msdyn_agreementid": "eeff0011-2233-4455-8667-778899aabb01",
+      "msdyn_name": "AGR-00042 Litware refrigeration care 2027",
+      "msdyn_description": "Quarterly preventive maintenance for rooftop refrigeration at the Chicago DC, with priority break/fix response.",
+      "msdyn_startdate": "2027-01-01T00:00:00",
+      "msdyn_enddate": "2027-12-31T00:00:00",
+      "msdyn_duration": 364,
+      "msdyn_systemstatus": 690970001,
+      "msdyn_systemstatus@formatted": "Active",
+      "msdyn_substatus": "3a4b5c6d-0000-4000-8000-000000000009",
+      "msdyn_substatus@name": "Signed",
+      "msdyn_serviceaccount": "7a8b9c0d-1e2f-4a3b-8c4d-5e6f7a8b9c01",
+      "msdyn_serviceaccount@name": "Litware Cold Storage Inc.",
+      "msdyn_billingaccount": "7a8b9c0d-1e2f-4a3b-8c4d-5e6f7a8b9c01",
+      "msdyn_billingaccount@name": "Litware Cold Storage Inc. - AP",
+      "msdyn_serviceterritory": "7e8f9001-0000-4000-8000-000000000001",
+      "msdyn_serviceterritory@name": "Chicago Metro",
+      "msdyn_pricelist": "ff001122-0000-4000-8000-000000000001",
+      "msdyn_pricelist@name": "Service agreements 2027 (USD)",
+      "msdyn_salestaxcode": "00112233-0000-4000-8000-000000000001",
+      "msdyn_salestaxcode@name": "IL - Cook County services",
+      "msdyn_taxable": true,
+      "msdyn_agreementrecordgeneration": 690970000,
+      "msdyn_agreementrecordgeneration@formatted": "Generate work orders",
+      "createdon": "2026-11-02T16:00:00Z",
+      "statecode": 0,
+      "statecode@formatted": "Active",
+      "account": [
+        {
+          "accountid": "7a8b9c0d-1e2f-4a3b-8c4d-5e6f7a8b9c01",
+          "msdyn_agreementid": "eeff0011-2233-4455-8667-778899aabb01",
+          "name": "Litware Cold Storage Inc.",
+          "accountnumber": "LIT-55120",
+          "telephone1": "+1 312 555 0164",
+          "emailaddress1": "facilities@litware-cold.example",
+          "address1_composite": "900 W Fulton Market\r\nChicago, IL 60607\r\nUnited States"
+        }
+      ],
+      "msdyn_agreementbookingincident": [
+        {
+          "msdyn_agreementbookingincidentid": "22334455-0000-4000-8000-000000000001",
+          "msdyn_name": "Quarterly PM - RTU-3",
+          "msdyn_description": "Standard quarterly checklist.",
+          "msdyn_incidenttype": "01122334-0000-4000-8000-000000000002",
+          "msdyn_incidenttype@name": "Preventive maintenance - quarterly",
+          "msdyn_estimatedduration": 120,
+          "msdyn_customerasset": "8b9c0d1e-2f3a-4b4c-9d5e-6f7a8b9c0d02",
+          "msdyn_customerasset@name": "Rooftop condensing unit RTU-3",
+          "msdyn_functionallocation": "9c0d1e2f-3a4b-4c5d-8e6f-7a8b9c0d1e03",
+          "msdyn_functionallocation@name": "Chicago DC / Roof / Zone B",
+          "msdyn_agreementbookingsetup": "11223344-0000-4000-8000-000000000001",
+          "msdyn_agreementbookingsetup@name": "Quarterly visit",
+          "msdyn_agreementid": "eeff0011-2233-4455-8667-778899aabb01",
+          "estimatedFormatted": "2h"
+        },
+        {
+          "msdyn_agreementbookingincidentid": "22334455-0000-4000-8000-000000000002",
+          "msdyn_name": "Quarterly PM - RTU-4",
+          "msdyn_incidenttype": "01122334-0000-4000-8000-000000000002",
+          "msdyn_incidenttype@name": "Preventive maintenance - quarterly",
+          "msdyn_estimatedduration": 120,
+          "msdyn_customerasset": "8b9c0d1e-0000-4000-8000-000000000004",
+          "msdyn_customerasset@name": "Rooftop condensing unit RTU-4",
+          "msdyn_functionallocation": "9c0d1e2f-3a4b-4c5d-8e6f-7a8b9c0d1e03",
+          "msdyn_functionallocation@name": "Chicago DC / Roof / Zone B",
+          "msdyn_agreementbookingsetup": "11223344-0000-4000-8000-000000000001",
+          "msdyn_agreementbookingsetup@name": "Quarterly visit",
+          "msdyn_agreementid": "eeff0011-2233-4455-8667-778899aabb01",
+          "estimatedFormatted": "2h"
+        }
+      ],
+      "msdyn_agreementbookingservice": [
+        {
+          "msdyn_agreementbookingserviceid": "33445566-0000-4000-8000-000000000001",
+          "msdyn_name": "PM labour",
+          "msdyn_service": "56677889-0000-4000-8000-000000000001",
+          "msdyn_service@name": "Technician labour - standard",
+          "msdyn_unit": "6778899a-0000-4000-8000-000000000001",
+          "msdyn_unit@name": "Hour",
+          "msdyn_duration": 240,
+          "msdyn_durationtobill": 240,
+          "msdyn_unitamount": 145.0,
+          "msdyn_lineorder": 1,
+          "msdyn_customerasset": "8b9c0d1e-2f3a-4b4c-9d5e-6f7a8b9c0d02",
+          "msdyn_customerasset@name": "Rooftop condensing unit RTU-3",
+          "msdyn_agreementbookingincident": "22334455-0000-4000-8000-000000000001",
+          "msdyn_agreementbookingincident@name": "Quarterly PM - RTU-3",
+          "msdyn_agreementbookingsetup": "11223344-0000-4000-8000-000000000001",
+          "msdyn_agreementbookingsetup@name": "Quarterly visit",
+          "msdyn_agreementid": "eeff0011-2233-4455-8667-778899aabb01",
+          "durationFormatted": "4h",
+          "billedFormatted": "4h"
+        },
+        {
+          "msdyn_agreementbookingserviceid": "33445566-0000-4000-8000-000000000002",
+          "msdyn_name": "Trip charge",
+          "msdyn_service": "56677889-0000-4000-8000-000000000002",
+          "msdyn_service@name": "Trip charge - metro",
+          "msdyn_unit": "6778899a-0000-4000-8000-000000000002",
+          "msdyn_unit@name": "Each",
+          "msdyn_duration": 0,
+          "msdyn_durationtobill": 0,
+          "msdyn_unitamount": 95.0,
+          "msdyn_lineorder": 2,
+          "msdyn_agreementbookingsetup": "11223344-0000-4000-8000-000000000001",
+          "msdyn_agreementbookingsetup@name": "Quarterly visit",
+          "msdyn_agreementid": "eeff0011-2233-4455-8667-778899aabb01",
+          "durationFormatted": null,
+          "billedFormatted": null
+        }
+      ],
+      "durations": {
+        "estimatedMinutes": 240,
+        "estimatedFormatted": "4h",
+        "actualMinutes": 240,
+        "actualFormatted": "4h",
+        "varianceMinutes": 0,
+        "varianceFormatted": null
+      },
+      "totals": {
+        "labour": 0,
+        "parts": 0,
+        "grandTotal": 0
+      },
+      "signature": null
+    }
+  ],
+  "today": "2026-11-16",
+  "todayLong": "November 16, 2026"
+}

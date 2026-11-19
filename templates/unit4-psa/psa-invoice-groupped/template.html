@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Invoice</title>
+<style>
+  :root {
+    --brand-primary: #0F6E6E;
+    --brand-primary-dark: #0A5252;
+    --brand-tint: #E6F1F0;
+    --brand-ink: #1A1A1A;
+    --brand-muted: #666666;
+    --brand-rule: #D8E3E2;
+    --font-brand: "Lato", "Helvetica Neue", Arial, "Liberation Sans", sans-serif;
+  }
+  @page { size: Letter; margin: 0.6in 0.6in 0.7in 0.6in; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { font-family: var(--font-brand); font-size: 10pt; color: var(--brand-ink);
+    -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+  .header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 22pt; }
+  .wordmark { font-weight: 900; font-size: 22pt; letter-spacing: -0.5pt; color: var(--brand-primary); }
+  .wordmark .accent { color: var(--brand-primary-dark); }
+  .issuer { font-size: 8.5pt; color: var(--brand-muted); margin-top: 3pt; line-height: 1.4; }
+  .doc-title { text-align: right; }
+  .doc-title .banner { display: inline-block; background: var(--brand-primary-dark); color: #fff;
+    font-weight: 700; font-size: 15pt; letter-spacing: 1pt; padding: 4pt 14pt; }
+  .doc-meta { margin-top: 8pt; font-size: 9pt; color: var(--brand-muted); line-height: 1.6; }
+  .doc-meta b { color: var(--brand-ink); }
+
+  .parties { display: flex; justify-content: space-between; gap: 24pt; margin-bottom: 20pt; }
+  .party { flex: 1; }
+  .party .label { font-size: 7.5pt; text-transform: uppercase; letter-spacing: 1pt;
+    color: var(--brand-primary); font-weight: 700; margin-bottom: 4pt; }
+  .party .name { font-weight: 700; font-size: 11pt; }
+  .party .addr { color: var(--brand-muted); font-size: 9pt; line-height: 1.5; margin-top: 2pt; }
+
+  table.lines { width: 100%; border-collapse: collapse; margin-bottom: 16pt; }
+  table.lines thead th { background: var(--brand-primary); color: #fff; font-size: 8.5pt;
+    text-transform: uppercase; letter-spacing: 0.5pt; text-align: left; padding: 7pt 10pt; }
+  table.lines thead th.num { text-align: right; }
+  table.lines tbody td { padding: 7pt 10pt; border-bottom: 0.75pt solid var(--brand-rule); font-size: 9.5pt; vertical-align: top; }
+  table.lines tbody td.num { text-align: right; white-space: nowrap; }
+  table.lines tbody tr:nth-child(even) td { background: var(--brand-tint); }
+
+  .totals { width: 44%; margin-left: auto; }
+  .totals tr td { padding: 5pt 10pt; font-size: 10pt; }
+  .totals tr td.lbl { color: var(--brand-muted); }
+  .totals tr td.val { text-align: right; white-space: nowrap; }
+  .totals tr.grand td { border-top: 1.5pt solid var(--brand-primary-dark);
+    font-weight: 800; font-size: 12pt; color: var(--brand-primary-dark); padding-top: 8pt; }
+
+  .footer { margin-top: 26pt; padding-top: 10pt; border-top: 0.75pt solid var(--brand-rule);
+    font-size: 8.5pt; color: var(--brand-muted); line-height: 1.6; }
+  .footer .due { color: var(--brand-primary-dark); font-weight: 700; }
+
+  /* ---------- Print pagination ---------- */
+  table.lines thead { display: table-header-group; }   /* repeat column header on every page */
+  table.lines tbody tr { break-inside: avoid; }         /* never split a line row across pages */
+  .totals { break-inside: avoid; }                      /* keep totals whole (no orphaned Total Due) */
+  .footer { break-inside: avoid; }                      /* keep the footer block together */
+</style>
+</head>
+<body>
+{{#with invoice.0}}
+  <div class="header">
+    <div>
+      <div class="wordmark">Simple<span class="accent">Smooth</span>Safe</div>
+    </div>
+    <div class="doc-title">
+      <span class="banner">INVOICE</span>
+      <div class="doc-meta">
+        <div><b>{{invoicenumber}}</b></div>
+        <div>Invoice date: <b>{{formatDate createdon "MMM d, yyyy"}}</b></div>
+        <div>Due date: <b>{{formatDate duedate "MMM d, yyyy"}}</b></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="parties">
+    <div class="party">
+      <div class="label">Bill To</div>
+      <div class="name">{{customer.name}}</div>
+      {{#if customer.address}}<div class="addr">{{customer.address}}</div>{{/if}}
+    </div>
+    <div class="party" style="text-align:right;">
+      <div class="label">Project</div>
+      <div class="name">{{project.name}}</div>
+      <div class="addr">
+        {{#if project.number}}Project #{{project.number}}<br>{{/if}}
+        {{#if psa_period}}Period {{psa_period}} / {{psa_year}}{{/if}}
+      </div>
+    </div>
+  </div>
+
+  <table class="lines">
+    <thead>
+      <tr>
+        <th>Description</th>
+        <th class="num">Qty</th>
+        <th class="num">Unit Price</th>
+        <th class="num">Amount</th>
+      </tr>
+    </thead>
+    <tbody>
+      {{! Group lines by project item (psa_item lookup display name), then by }}
+      {{! unit price. One row per group; quantity and amount are summed. }}
+      {{#groupBy lines "psa_item@name"}}
+        {{#groupBy items "priceperunit"}}
+        <tr>
+          <td>{{#if ../key}}{{../key}}{{else}}{{#if items.0.productdescription}}{{items.0.productdescription}}{{else}}&mdash;{{/if}}{{/if}}</td>
+          <td class="num">{{number (sum items "quantity")}}</td>
+          <td class="num">{{currency key}}</td>
+          <td class="num">{{currency (sum items "extendedamount")}}</td>
+        </tr>
+        {{/groupBy}}
+      {{/groupBy}}
+    </tbody>
+  </table>
+
+  <table class="totals">
+    <tr><td class="lbl">Subtotal</td><td class="val">{{currency totallineitemamount}}</td></tr>
+    <tr><td class="lbl">Tax</td><td class="val">{{currency totaltax}}</td></tr>
+    <tr class="grand"><td class="lbl">Total Due</td><td class="val">{{currency totalamount}}</td></tr>
+  </table>
+
+  <div class="footer">
+    <div class="due">Payment due by {{formatDate duedate "MMMM d, yyyy"}}.</div>
+    <div>Thank you for your business. Please reference invoice {{invoicenumber}} with your payment.</div>
+  </div>
+{{/with}}
+</body>
+</html>

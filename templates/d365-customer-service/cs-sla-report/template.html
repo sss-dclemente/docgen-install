@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Case SLA report</title>
+<style>
+  :root {
+    --brand-primary: #0F6E6E;
+    --brand-primary-dark: #0A5252;
+    --brand-tint: #E6F1F0;
+    --brand-ink: #1A1A1A;
+    --brand-muted: #666666;
+    --brand-rule: #D8E3E2;
+    --font-brand: "Lato", "Helvetica Neue", Arial, "Liberation Sans", sans-serif;
+  }
+  @page { size: Letter; margin: 0.6in 0.6in 0.7in 0.6in; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { font-family: var(--font-brand); font-size: 10pt; color: var(--brand-ink);
+    -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20pt; }
+  .wordmark { font-weight: 900; font-size: 22pt; letter-spacing: -0.5pt; color: var(--brand-primary); }
+  .wordmark .accent { color: var(--brand-primary-dark); }
+  .doc-title { text-align: right; }
+  .doc-title .banner { display: inline-block; background: var(--brand-primary-dark); color: #fff;
+    font-weight: 700; font-size: 13pt; letter-spacing: 1pt; padding: 4pt 14pt; white-space: nowrap; }
+  .doc-title .ref { font-size: 8.5pt; color: var(--brand-muted); margin-top: 4pt; }
+  h1.case-title { font-size: 15pt; font-weight: 800; color: var(--brand-primary-dark); margin-bottom: 4pt; }
+  .section { margin-bottom: 18pt; break-inside: avoid; }
+  .section > .label { font-size: 7.5pt; text-transform: uppercase; letter-spacing: 1pt;
+    color: var(--brand-primary); font-weight: 700; margin-bottom: 5pt;
+    border-bottom: 0.75pt solid var(--brand-rule); padding-bottom: 3pt; }
+  .cols { display: flex; gap: 22pt; }
+  .cols > div { flex: 1; }
+  .sub { color: var(--brand-muted); font-size: 9pt; line-height: 1.5; margin-top: 2pt; }
+  table.facts { width: 100%; border-collapse: collapse; }
+  table.facts td { padding: 3pt 0; font-size: 9.5pt; vertical-align: top; }
+  table.facts td.k { color: var(--brand-muted); width: 46%; }
+  table.rows { width: 100%; border-collapse: collapse; }
+  table.rows thead { display: table-header-group; }
+  table.rows thead th { background: var(--brand-primary); color: #fff; font-size: 8.5pt;
+    text-transform: uppercase; letter-spacing: 0.5pt; text-align: left; padding: 6pt 8pt; }
+  table.rows thead th.num { text-align: right; }
+  table.rows tbody tr { break-inside: avoid; }
+  table.rows tbody td { padding: 6pt 8pt; border-bottom: 0.75pt solid var(--brand-rule);
+    font-size: 9pt; vertical-align: top; }
+  table.rows tbody td.num { text-align: right; white-space: nowrap; }
+  table.rows tbody td.date { white-space: nowrap; }
+  table.rows tbody tr:nth-child(even) td { background: var(--brand-tint); }
+  .empty { padding: 10pt 8pt; color: var(--brand-muted); font-style: italic; font-size: 9pt; }
+  .note { font-size: 8.5pt; color: var(--brand-muted); margin-top: 6pt; line-height: 1.5; }
+  .footer { margin-top: 24pt; padding-top: 10pt; border-top: 0.75pt solid var(--brand-rule);
+    font-size: 8.5pt; color: var(--brand-muted); line-height: 1.6; break-inside: avoid; }
+  .page-break { break-before: page; }
+</style>
+</head>
+<body>
+  {{#each incident}}
+  {{#unless @first}}<div class="page-break"></div>{{/unless}}
+
+  <div class="header">
+    <div>
+      <div class="wordmark">Simple<span class="accent">Smooth</span>Safe</div>
+    </div>
+    <div class="doc-title">
+      <span class="banner">SLA REPORT</span>
+      <div class="ref">Case {{ticketnumber}} &middot; {{../todayLong}}</div>
+    </div>
+  </div>
+
+  <h1 class="case-title">{{title}}</h1>
+  <div class="sub">{{[customerid@name]}}{{#if [ownerid@name]}} &middot; owned by {{[ownerid@name]}}{{/if}}</div>
+
+  <div class="section">
+    <div class="label">Case service targets</div>
+    <div class="cols">
+      <div>
+        <table class="facts">
+          <tr><td class="k">Case number</td><td>{{ticketnumber}}</td></tr>
+          <tr><td class="k">Status</td><td>{{#if [statuscode@formatted]}}{{[statuscode@formatted]}}{{else}}{{[statecode@formatted]}}{{/if}}</td></tr>
+          <tr><td class="k">Priority</td><td>{{[prioritycode@formatted]}}</td></tr>
+          <tr><td class="k">Severity</td><td>{{[severitycode@formatted]}}</td></tr>
+          <tr><td class="k">Entitlement</td><td>{{[entitlementid@name]}}</td></tr>
+        </table>
+      </div>
+      <div>
+        <table class="facts">
+          <tr><td class="k">Created</td><td>{{formatDate createdon "MMM d, yyyy h:mm tt"}}</td></tr>
+          <tr><td class="k">Respond by</td><td>{{formatDate responseby "MMM d, yyyy h:mm tt"}}</td></tr>
+          <tr><td class="k">Resolve by</td><td>{{formatDate resolveby "MMM d, yyyy h:mm tt"}}</td></tr>
+          <tr><td class="k">First response sent</td><td>{{#if firstresponsesent}}Yes{{else}}No{{/if}}</td></tr>
+          <tr><td class="k">On hold (min)</td><td>{{number onholdtime 0}}</td></tr>
+        </table>
+      </div>
+      <div>
+        <table class="facts">
+          <tr><td class="k">First response status</td><td>{{[firstresponseslastatus@formatted]}}</td></tr>
+          <tr><td class="k">Resolve-by status</td><td>{{[resolvebyslastatus@formatted]}}</td></tr>
+          <tr><td class="k">Escalated</td><td>{{#if isescalated}}Yes{{else}}No{{/if}}</td></tr>
+          <tr><td class="k">Escalated on</td><td>{{formatDate escalatedon "MMM d, yyyy h:mm tt"}}</td></tr>
+          <tr><td class="k">Last applied SLA</td><td>{{[slainvokedid@name]}}</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="label">Applied service level agreement</div>
+    {{!-- The dataset is "slapolicy", not "sla": CustomerServiceEnricher writes its KPI roll-up to row.sla, which replaced this list and rendered the section blank. --}}
+    {{#each slapolicy}}
+    <div class="cols">
+      <div>
+        <table class="facts">
+          <tr><td class="k">SLA</td><td>{{name}}</td></tr>
+          <tr><td class="k">Type</td><td>{{[slatype@formatted]}}</td></tr>
+          <tr><td class="k">Applies to</td><td>{{[objecttypecode@formatted]}}</td></tr>
+        </table>
+      </div>
+      <div>
+        <table class="facts">
+          <tr><td class="k">Calculated from</td><td>{{applicablefrom}}</td></tr>
+          <tr><td class="k">Business hours</td><td>{{[businesshoursid@name]}}</td></tr>
+          <tr><td class="k">Pause &amp; resume</td><td>{{#if allowpauseresume}}Allowed{{else}}Not allowed{{/if}}</td></tr>
+        </table>
+      </div>
+      <div>
+        <table class="facts">
+          <tr><td class="k">Default SLA</td><td>{{#if isdefault}}Yes{{else}}No{{/if}}</td></tr>
+          <tr><td class="k">State</td><td>{{[statecode@formatted]}}</td></tr>
+        </table>
+      </div>
+    </div>
+    {{#if description}}<div class="note">{{description}}</div>{{/if}}
+    {{else}}
+    <div class="empty">No SLA is applied to this case.</div>
+    {{/each}}
+  </div>
+
+  <div class="section">
+    <div class="label">KPI instances</div>
+    <table class="rows">
+      <thead>
+        <tr>
+          <th>KPI</th>
+          <th>Status</th>
+          <th class="date">Applicable from</th>
+          <th class="date">Warning</th>
+          <th class="date">Failure</th>
+          <th class="date">Succeeded</th>
+          <th class="num">Elapsed (min)</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{#each slakpiinstance}}
+        <tr>
+          <td>{{name}}</td>
+          <td>{{[status@formatted]}}</td>
+          <td class="date">{{formatDate applicablefromvalue "MMM d, yyyy h:mm tt"}}</td>
+          <td class="date">{{formatDate warningtime "MMM d, yyyy h:mm tt"}}</td>
+          <td class="date">{{formatDate failuretime "MMM d, yyyy h:mm tt"}}</td>
+          <td class="date">{{formatDate succeededon "MMM d, yyyy h:mm tt"}}</td>
+          <td class="num">{{number elapsedtime 0}}</td>
+        </tr>
+        {{else}}
+        <tr><td class="empty" colspan="7">No SLA KPI instances exist for this case. KPI instances are
+          only written when service level agreements are enabled and active in this environment.</td></tr>
+        {{/each}}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="footer">
+    <div>SLA report generated {{../todayLong}}. Warning and failure times are the values recorded by
+      the SLA engine against the case; they reflect the business calendar configured on the SLA.</div>
+  </div>
+  {{/each}}
+</body>
+</html>

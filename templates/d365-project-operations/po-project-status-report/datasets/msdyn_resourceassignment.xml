@@ -1,0 +1,18 @@
+<fetch>
+  <entity name="msdyn_resourceassignment">
+    <attribute name="msdyn_resourceassignmentid" />
+    <attribute name="msdyn_projectid" />
+    <attribute name="msdyn_taskid" />
+    <attribute name="msdyn_name" />
+    <attribute name="msdyn_bookableresourceid" />
+    <attribute name="msdyn_effort" />
+    <attribute name="msdyn_plannedcost" />
+    <attribute name="msdyn_plannedsales" />
+    <attribute name="msdyn_start" />
+    <attribute name="msdyn_finish" />
+    <order attribute="msdyn_start" />
+    <filter type="and">
+      <condition attribute="msdyn_projectid" operator="eq" value="@entityId@" />
+    </filter>
+  </entity>
+</fetch>

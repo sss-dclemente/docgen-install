@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Quote</title>
+<style>
+  :root {
+    --brand-primary: #0F6E6E;
+    --brand-primary-dark: #0A5252;
+    --brand-tint: #E6F1F0;
+    --brand-ink: #1A1A1A;
+    --brand-muted: #666666;
+    --brand-rule: #D8E3E2;
+    --font-brand: "Lato", "Helvetica Neue", Arial, "Liberation Sans", sans-serif;
+  }
+  @page { size: Letter; margin: 0.6in 0.6in 0.7in 0.6in; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { font-family: var(--font-brand); font-size: 10pt; color: var(--brand-ink);
+    -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+  .header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 22pt; }
+  .wordmark { font-weight: 900; font-size: 22pt; letter-spacing: -0.5pt; color: var(--brand-primary); }
+  .wordmark .accent { color: var(--brand-primary-dark); }
+  .doc-title { text-align: right; }
+  .doc-title .banner { display: inline-block; background: var(--brand-primary-dark); color: #fff;
+    font-weight: 700; font-size: 15pt; letter-spacing: 1pt; padding: 4pt 14pt; }
+  .doc-meta { margin-top: 8pt; font-size: 9pt; color: var(--brand-muted); line-height: 1.6; }
+  .doc-meta b { color: var(--brand-ink); }
+
+  .parties { display: flex; justify-content: space-between; gap: 24pt; margin-bottom: 14pt; }
+  .party { flex: 1; }
+  .party .label { font-size: 7.5pt; text-transform: uppercase; letter-spacing: 1pt;
+    color: var(--brand-primary); font-weight: 700; margin-bottom: 4pt; }
+  .party .name { font-weight: 700; font-size: 11pt; }
+  .party .addr { color: var(--brand-muted); font-size: 9pt; line-height: 1.5; margin-top: 2pt; }
+
+  .contact-strip { background: var(--brand-tint); padding: 6pt 10pt; margin-bottom: 18pt;
+    font-size: 8.5pt; color: var(--brand-muted); line-height: 1.5; break-inside: avoid; }
+  .contact-strip b { color: var(--brand-ink); }
+
+  .subject { font-size: 11pt; font-weight: 700; margin-bottom: 10pt; }
+
+  table.lines { width: 100%; border-collapse: collapse; margin-bottom: 16pt; }
+  table.lines thead th { background: var(--brand-primary); color: #fff; font-size: 8.5pt;
+    text-transform: uppercase; letter-spacing: 0.5pt; text-align: left; padding: 7pt 10pt; }
+  table.lines thead th.num { text-align: right; }
+  table.lines tbody td { padding: 7pt 10pt; border-bottom: 0.75pt solid var(--brand-rule); font-size: 9.5pt; vertical-align: top; }
+  table.lines tbody td.num { text-align: right; white-space: nowrap; }
+  table.lines tbody tr:nth-child(even) td { background: var(--brand-tint); }
+  table.lines tfoot td { padding: 6pt 10pt; font-size: 8.5pt; color: var(--brand-muted);
+    border-top: 0.75pt solid var(--brand-rule); }
+  table.lines tfoot td.num { text-align: right; white-space: nowrap; }
+
+  .totals { width: 46%; margin-left: auto; }
+  .totals tr td { padding: 4pt 10pt; font-size: 10pt; }
+  .totals tr td.lbl { color: var(--brand-muted); }
+  .totals tr td.val { text-align: right; white-space: nowrap; }
+  .totals tr.grand td { border-top: 1.5pt solid var(--brand-primary-dark);
+    font-weight: 800; font-size: 12pt; color: var(--brand-primary-dark); padding-top: 8pt; }
+
+  .footer { margin-top: 26pt; padding-top: 10pt; border-top: 0.75pt solid var(--brand-rule);
+    font-size: 8.5pt; color: var(--brand-muted); line-height: 1.6; }
+  .footer .due { color: var(--brand-primary-dark); font-weight: 700; }
+
+  /* ---------- Print pagination ---------- */
+  table.lines thead { display: table-header-group; }   /* repeat column header on every page */
+  table.lines tbody tr { break-inside: avoid; }         /* never split a line row across pages */
+  .totals { break-inside: avoid; }                      /* keep totals whole */
+  .footer { break-inside: avoid; }
+  .parties { break-inside: avoid; }
+</style>
+</head>
+<body>
+{{!--
+  ponytail: money is rendered as {{currency x txcurrency.symbol}}, never {{currency x}} —
+  the currency helper hard-codes the en-US "$" and would silently mislabel a EUR/GBP quote.
+  Every money column read here is the TRANSACTION-currency column; the *_base twins are
+  deliberately never selected, so the document is in exactly one unit throughout.
+--}}
+{{#with quote.0}}
+  <div class="header">
+    <div>
+      <div class="wordmark">Simple<span class="accent">Smooth</span>Safe</div>
+    </div>
+    <div class="doc-title">
+      <span class="banner">QUOTE</span>
+      <div class="doc-meta">
+        <div><b>{{quotenumber}}</b></div>
+        <div>Quote date: <b>{{formatDate createdon "MMM d, yyyy"}}</b></div>
+        {{#if effectiveto}}<div>Valid until: <b>{{formatDate effectiveto "MMM d, yyyy"}}</b></div>{{/if}}
+        {{#if expireson}}<div>Expires on: <b>{{formatDate expireson "MMM d, yyyy"}}</b></div>{{/if}}
+        <div>Currency: <b>{{txcurrency.code}}</b></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="parties">
+    <div class="party">
+      <div class="label">Bill To</div>
+      <div class="name">{{billto_name}}</div>
+      <div class="addr">
+        {{#if billto_contactname}}{{billto_contactname}}<br>{{/if}}
+        {{billToAddress}}
+      </div>
+    </div>
+    <div class="party" style="text-align:right;">
+      <div class="label">Ship To</div>
+      <div class="name">{{shipto_name}}</div>
+      <div class="addr">
+        {{#if shipto_contactname}}{{shipto_contactname}}<br>{{/if}}
+        {{shipToAddress}}
+      </div>
+    </div>
+  </div>
+
+  {{#each account}}
+  <div class="contact-strip">
+    <b>{{name}}</b>{{#if accountnumber}} &middot; Account {{accountnumber}}{{/if}}{{#if telephone1}} &middot; {{telephone1}}{{/if}}{{#if emailaddress1}} &middot; {{emailaddress1}}{{/if}}
+    {{#if primarycontact.fullname}}<br>Attn: {{primarycontact.fullname}}{{#if primarycontact.jobtitle}}, {{primarycontact.jobtitle}}{{/if}}{{#if primarycontact.email}} ({{primarycontact.email}}){{/if}}{{/if}}
+  </div>
+  {{/each}}
+
+  {{#if name}}<div class="subject">{{name}}</div>{{/if}}
+
+  <table class="lines">
+    <thead>
+      <tr>
+        <th style="width:6%;">#</th>
+        <th>Product</th>
+        <th class="num">Qty</th>
+        <th>Unit</th>
+        <th class="num">Unit Price</th>
+        <th class="num">Discount</th>
+        <th class="num">Tax</th>
+        <th class="num">Amount</th>
+      </tr>
+    </thead>
+    <tbody>
+      {{#each quotedetail}}
+      <tr>
+        <td>{{number lineitemnumber 0}}</td>
+        <td>
+          {{#if productname}}{{productname}}{{else}}{{#if productdescription}}{{productdescription}}{{else}}&mdash;{{/if}}{{/if}}
+          {{#if description}}<div style="color:#666;font-size:8.5pt;">{{description}}</div>{{/if}}
+        </td>
+        <td class="num">{{number quantity}}</td>
+        <td>{{[uomid@name]}}</td>
+        <td class="num">{{currency priceperunit ../txcurrency.symbol}}</td>
+        <td class="num">{{currency manualdiscountamount ../txcurrency.symbol}}</td>
+        <td class="num">{{currency tax ../txcurrency.symbol}}</td>
+        <td class="num">{{currency extendedamount ../txcurrency.symbol}}</td>
+      </tr>
+      {{/each}}
+    </tbody>
+    <tfoot>
+      <tr>
+        <td colspan="2">Total quantity quoted</td>
+        <td class="num">{{number (sum quotedetail "quantity") 2}}</td>
+        <td colspan="5"></td>
+      </tr>
+    </tfoot>
+  </table>
+
+  <table class="totals">
+    <tr><td class="lbl">Detail amount</td><td class="val">{{currency totallineitemamount txcurrency.symbol}}</td></tr>
+    <tr><td class="lbl">Line discounts</td><td class="val">{{currency totallineitemdiscountamount txcurrency.symbol}}</td></tr>
+    <tr><td class="lbl">Quote discount</td><td class="val">{{currency discountamount txcurrency.symbol}}</td></tr>
+    <tr><td class="lbl">Pre-freight amount</td><td class="val">{{currency totalamountlessfreight txcurrency.symbol}}</td></tr>
+    <tr><td class="lbl">Freight</td><td class="val">{{currency freightamount txcurrency.symbol}}</td></tr>
+    <tr><td class="lbl">Tax</td><td class="val">{{currency totaltax txcurrency.symbol}}</td></tr>
+    {{!-- effectiveTotal, not totalamount: the stored total is 0 whenever revenue was entered by
+          hand, and printing that would show a quote worth nothing. SalesEnricher falls back to the
+          sum of the line extended amounts in exactly that case. --}}
+    <tr class="grand"><td class="lbl">Total ({{txcurrency.code}})</td><td class="val">{{currency totals.effectiveTotal txcurrency.symbol}}</td></tr>
+  </table>
+
+  <div class="footer">
+    {{#if effectiveto}}<div class="due">This quote is valid until {{formatDate effectiveto "MMMM d, yyyy"}}.</div>{{/if}}
+    <div>
+      {{#if [paymenttermscode@formatted]}}Payment terms: {{[paymenttermscode@formatted]}}. {{/if}}
+      {{#if [shippingmethodcode@formatted]}}Shipping: {{[shippingmethodcode@formatted]}}. {{/if}}
+      {{#if [freighttermscode@formatted]}}Freight terms: {{[freighttermscode@formatted]}}.{{/if}}
+    </div>
+    {{#if requestdeliveryby}}<div>Requested delivery by {{formatDate requestdeliveryby "MMMM d, yyyy"}}.</div>{{/if}}
+    {{#if description}}<div>{{description}}</div>{{/if}}
+    <div>Prepared {{../todayLong}}. All amounts in {{txcurrency.code}}.</div>
+  </div>
+{{/with}}
+</body>
+</html>

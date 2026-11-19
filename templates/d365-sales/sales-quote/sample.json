@@ -1,0 +1,148 @@
+{
+  "quote": [
+    {
+      "quoteid": "6f1c2a10-4b7e-4c3a-9d21-0a5e1b2c3d01",
+      "quotenumber": "QUO-01287-K3W8",
+      "name": "Warehouse automation - phase 1",
+      "description": "Conveyor retrofit and scanning stations for the Fresno distribution centre, including installation and first-year support.",
+      "customerid": "3b9e7d20-1a2b-4c5d-8e6f-0a1b2c3d4e01",
+      "customerid@name": "Northwind Logistics Ltd",
+      "createdon": "2026-11-09T15:42:00Z",
+      "createdon@formatted": "11/9/2026 7:42 AM",
+      "effectivefrom": "2026-11-09T00:00:00",
+      "effectiveto": "2026-12-09T00:00:00",
+      "expireson": "2026-12-09T00:00:00",
+      "requestdeliveryby": "2027-01-15T00:00:00",
+      "paymenttermscode": 2,
+      "paymenttermscode@formatted": "Net 30",
+      "shippingmethodcode": 6,
+      "shippingmethodcode@formatted": "Full Load",
+      "freighttermscode": 1,
+      "freighttermscode@formatted": "FOB",
+      "billto_name": "Northwind Logistics Ltd - Accounts Payable",
+      "billto_contactname": "Priya Raman",
+      "billto_line1": "4100 Harbor Boulevard",
+      "billto_line2": "Suite 1200",
+      "billto_city": "Oakland",
+      "billto_stateorprovince": "CA",
+      "billto_postalcode": "94607",
+      "billto_country": "United States",
+      "shipto_name": "Northwind Fresno DC",
+      "shipto_contactname": "Marcus Lee",
+      "shipto_line1": "2750 S Cherry Avenue",
+      "shipto_city": "Fresno",
+      "shipto_stateorprovince": "CA",
+      "shipto_postalcode": "93706",
+      "shipto_country": "United States",
+      "totallineitemamount": 82500.00,
+      "totallineitemdiscountamount": 2150.00,
+      "discountamount": 1500.00,
+      "discountpercentage": 0,
+      "totaldiscountamount": 3650.00,
+      "totalamountlessfreight": 81000.00,
+      "freightamount": 1200.00,
+      "totaltax": 7087.50,
+      "totalamount": 89287.50,
+      "txcurrency": {
+        "code": "USD",
+        "symbol": "$",
+        "name": "US Dollar"
+      },
+      "shipToAddress": "2750 S Cherry Avenue, Fresno, CA 93706, United States",
+      "billToAddress": "4100 Harbor Boulevard, Suite 1200, Oakland, CA 94607, United States",
+      "quotedetail": [
+        {
+          "quotedetailid": "6f1c2a10-4b7e-4c3a-9d21-0a5e1b2c3e01",
+          "quoteid": "6f1c2a10-4b7e-4c3a-9d21-0a5e1b2c3d01",
+          "quoteid@name": "Warehouse automation - phase 1",
+          "lineitemnumber": 1,
+          "productname": "Modular roller conveyor, 10 m section",
+          "productdescription": "Powered roller conveyor with zero-pressure accumulation",
+          "description": "24 V MDR rollers, 600 mm between frames; includes end stops and controls.",
+          "quantity": 6.00000,
+          "uomid": "9a1b2c3d-0000-4000-8000-000000000101",
+          "uomid@name": "Each",
+          "priceperunit": 9800.00,
+          "baseamount": 58800.00,
+          "manualdiscountamount": 1800.00,
+          "tax": 4959.00,
+          "extendedamount": 61959.00
+        },
+        {
+          "quotedetailid": "6f1c2a10-4b7e-4c3a-9d21-0a5e1b2c3e02",
+          "quoteid": "6f1c2a10-4b7e-4c3a-9d21-0a5e1b2c3d01",
+          "quoteid@name": "Warehouse automation - phase 1",
+          "lineitemnumber": 2,
+          "productname": "Fixed-mount barcode scanning station",
+          "quantity": 4.00000,
+          "uomid": "9a1b2c3d-0000-4000-8000-000000000101",
+          "uomid@name": "Each",
+          "priceperunit": 3250.00,
+          "baseamount": 13000.00,
+          "manualdiscountamount": 350.00,
+          "tax": 1100.50,
+          "extendedamount": 13750.50
+        },
+        {
+          "quotedetailid": "6f1c2a10-4b7e-4c3a-9d21-0a5e1b2c3e03",
+          "quoteid": "6f1c2a10-4b7e-4c3a-9d21-0a5e1b2c3d01",
+          "quoteid@name": "Warehouse automation - phase 1",
+          "lineitemnumber": 3,
+          "productname": "Installation and commissioning",
+          "description": "On-site installation, integration with the existing WMS and operator training (2 shifts).",
+          "quantity": 80.00000,
+          "uomid": "9a1b2c3d-0000-4000-8000-000000000102",
+          "uomid@name": "Hour",
+          "priceperunit": 135.00,
+          "baseamount": 10800.00,
+          "manualdiscountamount": 0.00,
+          "tax": 864.00,
+          "extendedamount": 11664.00
+        },
+        {
+          "quotedetailid": "6f1c2a10-4b7e-4c3a-9d21-0a5e1b2c3e04",
+          "quoteid": "6f1c2a10-4b7e-4c3a-9d21-0a5e1b2c3d01",
+          "quoteid@name": "Warehouse automation - phase 1",
+          "lineitemnumber": 4,
+          "productname": "Support plan - first year",
+          "productdescription": "Business-hours remote support with next-day on-site response",
+          "quantity": 1.00000,
+          "uomid": "9a1b2c3d-0000-4000-8000-000000000103",
+          "uomid@name": "Year",
+          "priceperunit": 2050.00,
+          "baseamount": 2050.00,
+          "manualdiscountamount": 0.00,
+          "tax": 164.00,
+          "extendedamount": 2214.00
+        }
+      ],
+      "account": [
+        {
+          "customerid": "3b9e7d20-1a2b-4c5d-8e6f-0a1b2c3d4e01",
+          "name": "Northwind Logistics Ltd",
+          "accountnumber": "NWL-20418",
+          "telephone1": "+1 510 555 0142",
+          "emailaddress1": "ap@northwind-logistics.example",
+          "address1_composite": "4100 Harbor Boulevard\r\nSuite 1200\r\nOakland, CA 94607\r\nUnited States",
+          "primarycontact": {
+            "fullname": "Priya Raman",
+            "jobtitle": "Operations Director",
+            "email": "priya.raman@northwind-logistics.example"
+          }
+        }
+      ],
+      "totals": {
+        "lineSubtotal": 89587.50,
+        "lineCount": 4,
+        "totalQuantity": 91.00000,
+        "effectiveTotal": 89287.50
+      },
+      "expiry": {
+        "daysRemaining": 23,
+        "isExpired": false
+      }
+    }
+  ],
+  "today": "2026-11-16",
+  "todayLong": "November 16, 2026"
+}

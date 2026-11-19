@@ -1,0 +1,21 @@
+<fetch>
+  <entity name="phonecall">
+    <attribute name="activityid" />
+    <attribute name="regardingobjectid" alias="incidentid" />
+    <attribute name="subject" />
+    <attribute name="description" />
+    <attribute name="directioncode" />
+    <attribute name="phonenumber" />
+    <attribute name="actualdurationminutes" />
+    <attribute name="actualstart" />
+    <attribute name="actualend" />
+    <attribute name="statecode" />
+    <attribute name="statuscode" />
+    <attribute name="ownerid" />
+    <attribute name="createdon" />
+    <order attribute="createdon" descending="false" />
+    <filter type="and">
+      <condition attribute="regardingobjectid" operator="eq" value="@entityId@" />
+    </filter>
+  </entity>
+</fetch>

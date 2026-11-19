@@ -1,0 +1,29 @@
+<fetch>
+  <entity name="invoice">
+    <attribute name="invoiceid" />
+    <attribute name="name" />
+    <attribute name="invoicenumber" />
+    <attribute name="description" />
+    <attribute name="createdon" />
+    <attribute name="duedate" />
+    <attribute name="datedelivered" />
+    <attribute name="totallineitemamount" />
+    <attribute name="totaltax" />
+    <attribute name="totalamount" />
+    <attribute name="psa_period" />
+    <attribute name="psa_year" />
+    <filter type="and">
+      <condition attribute="invoiceid" operator="in">
+        <value>@entityId@</value>
+      </condition>
+    </filter>
+    <link-entity name="account" from="accountid" to="customerid" link-type="outer" alias="customer">
+      <attribute name="name" alias="customer.name" />
+      <attribute name="address1_composite" alias="customer.address" />
+    </link-entity>
+    <link-entity name="psa_project" from="psa_projectid" to="psa_project" link-type="outer" alias="project">
+      <attribute name="psa_name" alias="project.name" />
+      <attribute name="psa_number" alias="project.number" />
+    </link-entity>
+  </entity>
+</fetch>

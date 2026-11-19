@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<!--
+  DRAFT (untested). Practice Pro 365 / ts_ model. Bindings inferred from datasets +
+  the enricher + the account-statement-openchecks reference. Verify against the
+  original Aspose .docx and a Practice Pro 365 environment before use.
+-->
+<html lang="en"><head><meta charset="utf-8"><title>Invoice summary</title>
+<style>
+  :root{--brand-primary:#004226;--brand-primary-dark:#375623;--brand-tint:#EAF2ED;--brand-accent:#FFC000;--brand-ink:#1A1A1A;--brand-muted:#555;--brand-rule:#D6E0D9;--font-brand:Arial,Helvetica,"Liberation Sans","DejaVu Sans",sans-serif;}
+  @page{size:Letter;margin:0.55in 0.5in 0.6in 0.5in;}*{margin:0;padding:0;box-sizing:border-box;}
+  html,body{font-family:var(--font-brand);font-size:9pt;color:var(--brand-ink);-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  .header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:18pt;}
+  .logo{width:2.57in;}
+  .logo .logo-name{display:block;font-size:15pt;font-weight:bold;line-height:1.2;color:var(--brand-primary);}
+  .issuer{font-size:8pt;color:var(--brand-muted);margin-top:2pt;}
+  .doc-title{text-align:right;}.doc-title .banner{display:inline-block;background:var(--brand-primary-dark);color:#fff;font-weight:700;font-size:12pt;letter-spacing:1pt;padding:4pt 12pt;white-space:nowrap;}
+  .doc-meta{margin-top:6pt;font-size:8.5pt;color:var(--brand-muted);line-height:1.6;}.doc-meta b{color:var(--brand-ink);}
+  .parties{display:flex;justify-content:space-between;gap:20pt;margin-bottom:16pt;}
+  .party .label{font-size:7pt;text-transform:uppercase;letter-spacing:1pt;color:var(--brand-primary);font-weight:700;margin-bottom:3pt;}
+  .party .name{font-weight:700;font-size:10.5pt;}.party .sub{color:var(--brand-muted);font-size:8.5pt;line-height:1.5;margin-top:2pt;}
+  table.rows{width:100%;border-collapse:collapse;margin-bottom:12pt;}
+  table.rows thead th{background:var(--brand-primary);color:#fff;font-size:8pt;text-transform:uppercase;letter-spacing:0.5pt;text-align:left;padding:6pt 8pt;}table.rows thead th.num{text-align:right;}
+  table.rows tbody td{padding:6pt 8pt;border-bottom:0.75pt solid var(--brand-rule);font-size:9pt;}table.rows tbody td.num{text-align:right;white-space:nowrap;}
+  table.rows tbody tr:nth-child(even) td{background:var(--brand-tint);}
+  .totals{width:46%;margin-left:auto;}.totals tr td{padding:4pt 8pt;}.totals td.lbl{color:var(--brand-muted);}.totals td.val{text-align:right;white-space:nowrap;}
+  .totals tr.grand td{border-top:1.5pt solid var(--brand-accent);font-weight:800;font-size:11pt;color:var(--brand-primary-dark);padding-top:6pt;}
+  .aging{width:100%;border-collapse:collapse;margin:6pt 0 14pt;}.aging td,.aging th{border:0.75pt solid var(--brand-rule);padding:5pt 6pt;text-align:right;font-size:8.5pt;}.aging th{background:var(--brand-tint);color:var(--brand-primary-dark);font-weight:700;}
+  .note{background:var(--brand-tint);border-left:3pt solid var(--brand-primary);padding:8pt 12pt;font-size:9pt;margin-bottom:14pt;}
+  .footer{margin-top:20pt;padding-top:8pt;border-top:0.75pt solid var(--brand-rule);font-size:8pt;color:var(--brand-muted);line-height:1.6;}
+  /* Pay-online panel. The QR is 22mm because a QR is read by a camera and below roughly 20mm the
+     modules of a URL-length symbol stop resolving on a phone at arm's length; its four-module quiet
+     zone lives inside the SVG, so the tint behind it never crowds the symbol. break-inside keeps
+     the code and the URL it duplicates on the same page. */
+  .paynow{display:flex;align-items:center;gap:11pt;margin-top:16pt;padding:9pt 11pt;background:var(--brand-tint);break-inside:avoid;}
+  .paynow img{width:22mm;height:22mm;flex:none;display:block;}
+  .paynow .label{display:block;font-size:7pt;text-transform:uppercase;letter-spacing:1pt;color:var(--brand-primary);font-weight:700;margin-bottom:3pt;}
+  .paynow .body{font-size:8.5pt;line-height:1.5;color:var(--brand-muted);}
+  .paynow a{color:var(--brand-primary-dark);word-break:break-all;}
+</style></head><body>
+<!--
+  DRAFT marker. This body is unverified — see ../README.md, which lists what has to happen before
+  it is removed. It is a running HEADER rather than an element in the document because a
+  position:fixed badge inside the content area landed on top of the INVOICE banner, and moving it
+  into the page margin does not work: Chromium clips document content at the margin, so the badge
+  simply vanished. The margin is reachable only through this block, which PdfRenderer lifts out by
+  id and Chromium draws on every page — above all content, where nothing can collide with it.
+
+  Styles are inline because the header renders in an isolated context that cannot see the
+  stylesheet, and an unstyled block draws at font-size zero. See
+  docs/usage-and-customization.md, "Running header / footer".
+-->
+<template id="pdf-header">
+  <div style="font-size:7pt;font-family:Arial,Helvetica,sans-serif;width:100%;padding:0 0.5in;text-align:right">
+    <span style="color:#BB0000;border:0.75pt solid #BB0000;border-radius:3pt;padding:1pt 5pt;letter-spacing:1pt">DRAFT</span>
+  </div>
+</template>
+<div class="header">
+  <div class="logo">{{#if remit.checkPayee}}<span class="logo-name">{{remit.checkPayee}}</span>{{/if}}</div>
+  <div class="doc-title"><span class="banner">INVOICE</span>
+    <div class="doc-meta"><div>Date: <b>{{todayLong}}</b></div></div>
+  </div>
+</div>
+{{#with ts_invoice.0}}
+<div class="parties">
+  <div class="party"><div class="label">Bill To</div><div class="name">{{ts_accountid.ts_billingcontactid.fullname}}</div><div class="sub">{{ts_accountid.name}}</div></div>
+  <div class="party" style="text-align:right"><div class="label">Invoice</div><div class="name">{{ts_name}}</div>
+    <div class="sub">Invoice date: {{formatDate ts_invoicedate "MMM d, yyyy"}}<br>Due date: {{formatDate ts_duedate "MMM d, yyyy"}}</div></div>
+</div>
+{{/with}}
+
+<table class="totals">
+  <tr><td class="lbl">Time charges</td><td class="val">{{currency ts_invoice.0.ts_timecharges}}</td></tr>
+  <tr><td class="lbl">Expenses</td><td class="val">{{currency ts_invoice.0.ts_expensesatstandard}}</td></tr>
+  <tr><td class="lbl">Processing fee</td><td class="val">{{currency ts_invoice.0.ts_processingfee}}</td></tr>
+  <tr><td class="lbl">Other charges</td><td class="val">{{currency ts_invoice.0.ts_othercharges}}</td></tr>
+  
+  <tr class="grand"><td class="lbl">Total Due</td><td class="val">{{currency ts_invoice.0.ts_total}}</td></tr>
+</table>
+{{#if remit.onlineUrl}}
+<div class="paynow">
+  <img src="{{qr remit.onlineUrl}}" alt="QR code linking to the online payment page">
+  <div class="body"><span class="label">Pay online</span>
+    <a href="{{remit.onlineUrl}}">{{remit.onlineUrl}}</a><br>Scan the code or open the link to pay this invoice.</div>
+</div>
+{{/if}}
+<div class="footer">Please reference invoice {{ts_invoice.0.ts_name}} with your payment. {{paymentTermsText}}</div>
+</body></html>

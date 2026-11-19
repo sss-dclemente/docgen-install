@@ -1,0 +1,148 @@
+{
+  "quote": [
+    {
+      "quoteid": "6f1c2a10-4b7e-4c3a-9d21-0a5e1b2c3d01",
+      "quotenumber": "QUO-01287-K3W8",
+      "name": "Automação do armazém - fase 1",
+      "description": "Modernização dos transportadores e postos de leitura do centro de distribuição de Alverca, incluindo instalação e suporte no primeiro ano.",
+      "customerid": "3b9e7d20-1a2b-4c5d-8e6f-0a1b2c3d4e01",
+      "customerid@name": "Northwind Logística, Lda",
+      "createdon": "2026-11-09T15:42:00Z",
+      "createdon@formatted": "11/9/2026 7:42 AM",
+      "effectivefrom": "2026-11-09T00:00:00",
+      "effectiveto": "2026-12-09T00:00:00",
+      "expireson": "2026-12-09T00:00:00",
+      "requestdeliveryby": "2027-01-15T00:00:00",
+      "paymenttermscode": 2,
+      "paymenttermscode@formatted": "30 dias",
+      "shippingmethodcode": 6,
+      "shippingmethodcode@formatted": "Transportadora",
+      "freighttermscode": 1,
+      "freighttermscode@formatted": "Portes pagos",
+      "billto_name": "Northwind Logística, Lda - Contas a Pagar",
+      "billto_contactname": "Priya Raman",
+      "billto_line1": "4100 Harbor Boulevard",
+      "billto_line2": "Suite 1200",
+      "billto_city": "Lisboa",
+      "billto_stateorprovince": null,
+      "billto_postalcode": "1250-145",
+      "billto_country": "Portugal",
+      "shipto_name": "Northwind - Centro de Distribuição de Alverca",
+      "shipto_contactname": "Marcus Lee",
+      "shipto_line1": "2750 S Cherry Avenue",
+      "shipto_city": "Lisboa",
+      "shipto_stateorprovince": null,
+      "shipto_postalcode": "1250-145",
+      "shipto_country": "Portugal",
+      "totallineitemamount": 82500.0,
+      "totallineitemdiscountamount": 2150.0,
+      "discountamount": 1500.0,
+      "discountpercentage": 0,
+      "totaldiscountamount": 3650.0,
+      "totalamountlessfreight": 81000.0,
+      "freightamount": 1200.0,
+      "totaltax": 7087.5,
+      "totalamount": 89287.5,
+      "txcurrency": {
+        "code": "EUR",
+        "symbol": "€",
+        "name": "Euro"
+      },
+      "shipToAddress": "2750 S Cherry Avenue, Lisboa, 1250-145, Portugal",
+      "billToAddress": "4100 Harbor Boulevard, Suite 1200, Lisboa, 1250-145, Portugal",
+      "quotedetail": [
+        {
+          "quotedetailid": "6f1c2a10-4b7e-4c3a-9d21-0a5e1b2c3e01",
+          "quoteid": "6f1c2a10-4b7e-4c3a-9d21-0a5e1b2c3d01",
+          "quoteid@name": "Automação do armazém - fase 1",
+          "lineitemnumber": 1,
+          "productname": "Transportador de rolos modular, troço de 10 m",
+          "productdescription": "Transportador motorizado com acumulação sem pressão",
+          "description": "Rolos MDR 24 V, 600 mm entre perfis; inclui batentes e controlo.",
+          "quantity": 6.0,
+          "uomid": "9a1b2c3d-0000-4000-8000-000000000101",
+          "uomid@name": "Unidade",
+          "priceperunit": 9800.0,
+          "baseamount": 58800.0,
+          "manualdiscountamount": 1800.0,
+          "tax": 4959.0,
+          "extendedamount": 61959.0
+        },
+        {
+          "quotedetailid": "6f1c2a10-4b7e-4c3a-9d21-0a5e1b2c3e02",
+          "quoteid": "6f1c2a10-4b7e-4c3a-9d21-0a5e1b2c3d01",
+          "quoteid@name": "Automação do armazém - fase 1",
+          "lineitemnumber": 2,
+          "productname": "Posto fixo de leitura de códigos de barras",
+          "quantity": 4.0,
+          "uomid": "9a1b2c3d-0000-4000-8000-000000000101",
+          "uomid@name": "Unidade",
+          "priceperunit": 3250.0,
+          "baseamount": 13000.0,
+          "manualdiscountamount": 350.0,
+          "tax": 1100.5,
+          "extendedamount": 13750.5
+        },
+        {
+          "quotedetailid": "6f1c2a10-4b7e-4c3a-9d21-0a5e1b2c3e03",
+          "quoteid": "6f1c2a10-4b7e-4c3a-9d21-0a5e1b2c3d01",
+          "quoteid@name": "Automação do armazém - fase 1",
+          "lineitemnumber": 3,
+          "productname": "Instalação e arranque",
+          "description": "Instalação no local, integração com o WMS existente e formação de operadores (2 turnos).",
+          "quantity": 80.0,
+          "uomid": "9a1b2c3d-0000-4000-8000-000000000102",
+          "uomid@name": "Hora",
+          "priceperunit": 135.0,
+          "baseamount": 10800.0,
+          "manualdiscountamount": 0.0,
+          "tax": 864.0,
+          "extendedamount": 11664.0
+        },
+        {
+          "quotedetailid": "6f1c2a10-4b7e-4c3a-9d21-0a5e1b2c3e04",
+          "quoteid": "6f1c2a10-4b7e-4c3a-9d21-0a5e1b2c3d01",
+          "quoteid@name": "Automação do armazém - fase 1",
+          "lineitemnumber": 4,
+          "productname": "Plano de suporte - primeiro ano",
+          "productdescription": "Suporte remoto em horário laboral com resposta no local no dia útil seguinte",
+          "quantity": 1.0,
+          "uomid": "9a1b2c3d-0000-4000-8000-000000000103",
+          "uomid@name": "Ano",
+          "priceperunit": 2050.0,
+          "baseamount": 2050.0,
+          "manualdiscountamount": 0.0,
+          "tax": 164.0,
+          "extendedamount": 2214.0
+        }
+      ],
+      "account": [
+        {
+          "customerid": "3b9e7d20-1a2b-4c5d-8e6f-0a1b2c3d4e01",
+          "name": "Northwind Logística, Lda",
+          "accountnumber": "NWL-20418",
+          "telephone1": "+1 510 555 0142",
+          "emailaddress1": "ap@northwind-logistics.example",
+          "address1_composite": "4100 Harbor Boulevard\r\nSuite 1200\r\nOakland, CA 94607\r\nUnited States",
+          "primarycontact": {
+            "fullname": "Priya Raman",
+            "jobtitle": "Operations Director",
+            "email": "priya.raman@northwind-logistics.example"
+          }
+        }
+      ],
+      "totals": {
+        "lineSubtotal": 89587.5,
+        "lineCount": 4,
+        "totalQuantity": 91.0,
+        "effectiveTotal": 89287.5
+      },
+      "expiry": {
+        "daysRemaining": 23,
+        "isExpired": false
+      }
+    }
+  ],
+  "today": "2026-11-16",
+  "todayLong": "16 de novembro de 2026"
+}

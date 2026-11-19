@@ -1,0 +1,31 @@
+{
+  "code": "cs-entitlement-statement",
+  "name": "D365 Customer Service - Entitlement Statement",
+  "family": "case",
+  "draft": true,
+  "targetEntity": "entitlement",
+  "fileNamePattern": "Entitlement_{{entitlement.0.name}}_{{today}}",
+  "datasets": [
+    {
+      "name": "entitlement",
+      "order": 0,
+      "parentDataset": null,
+      "parentKeyField": null,
+      "fetchXmlFile": "datasets/entitlement.xml"
+    },
+    {
+      "name": "entitlementchannel",
+      "order": 1,
+      "parentDataset": "entitlement",
+      "parentKeyField": "entitlementid",
+      "fetchXmlFile": "datasets/entitlementchannel.xml"
+    },
+    {
+      "name": "incident",
+      "order": 2,
+      "parentDataset": "entitlement",
+      "parentKeyField": "entitlementid",
+      "fetchXmlFile": "datasets/incident.xml"
+    }
+  ]
+}

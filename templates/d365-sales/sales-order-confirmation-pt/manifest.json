@@ -1,0 +1,32 @@
+{
+  "code": "sales-order-confirmation-pt",
+  "name": "D365 Sales - Confirmação de encomenda (pt-PT)",
+  "family": "sales",
+  "culture": "pt-PT",
+  "draft": true,
+  "targetEntity": "salesorder",
+  "fileNamePattern": "ConfirmacaoEncomenda_{{salesorder.0.ordernumber}}_{{today}}",
+  "datasets": [
+    {
+      "name": "salesorder",
+      "order": 0,
+      "parentDataset": null,
+      "parentKeyField": null,
+      "fetchXmlFile": "datasets/salesorder.xml"
+    },
+    {
+      "name": "salesorderdetail",
+      "order": 1,
+      "parentDataset": "salesorder",
+      "parentKeyField": "salesorderid",
+      "fetchXmlFile": "datasets/salesorderdetail.xml"
+    },
+    {
+      "name": "account",
+      "order": 2,
+      "parentDataset": "salesorder",
+      "parentKeyField": "customerid",
+      "fetchXmlFile": "datasets/account.xml"
+    }
+  ]
+}

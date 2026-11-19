@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Statement of Account</title>
+<style>
+  :root {
+    /* ---- Brand tokens ---------------------------------------------------
+       Neutral defaults carried over from the legacy Aspose .docx theme.
+       Rebrand = change ONLY these. The header shows the firm name from the
+       sss_remittance row (remit.checkPayee); no logo is embedded, because a
+       template committed here is shipped to every tenant and a customer's
+       mark must never travel with it. A client wanting their logo sets it in
+       their own overlay copy. */
+    --brand-primary: #004226;        /* deep green (docx primary)          */
+    --brand-primary-dark: #375623;   /* accent6 lumMod 50% (title banner)  */
+    --brand-tint: #EAF2ED;           /* green tint (summary fills)         */
+    --brand-accent: #FFC000;         /* gold (rules, terms bar)            */
+    --brand-ink: #1A1A1A;
+    --brand-muted: #555555;
+    --font-brand: Arial, Helvetica, "Liberation Sans", "DejaVu Sans", sans-serif;
+  }
+  /* Page geometry from legacy docx sectPr: pgSz 12240x15840 twips (Letter),
+     pgMar top=540 right=720 bottom=720 left=720 twips. */
+  @page {
+    size: Letter;
+    margin: 0.375in 0.5in 0.5in 0.5in;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body {
+    font-family: var(--font-brand);
+    font-size: 8.5pt;          /* dominant body size in docx (sz 17 half-points) */
+    color: #1A1A1A;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .statement { page-break-inside: auto; }
+
+  /* ---------- Header: logo left, title banner + date right ---------- */
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 14pt;
+  }
+  .header .logo {
+    width: 2.57in;             /* inline drawing extent 2.57 x 0.77 in */
+  }
+  .header .logo .logo-name {
+    display: block;
+    font-size: 15pt;
+    font-weight: bold;
+    line-height: 1.2;
+    color: var(--brand-primary);
+  }
+  .header .title-block { text-align: right; padding-top: 0.10in; }
+  .title-banner {
+    /* dark-green textbox: theme accent6 lumMod 50% = var(--brand-primary-dark), white text */
+    display: inline-block;
+    min-width: 1.87in;
+    white-space: nowrap;
+    background: var(--brand-primary-dark);
+    color: #FFFFFF;
+    font-size: 11pt;
+    letter-spacing: 0.2pt;
+    text-align: center;
+    padding: 4.5pt 8pt;
+  }
+  .title-date {
+    display: block;
+    width: 1.87in;
+    margin-left: auto;
+    color: #808080;
+    font-size: 11pt;
+    text-align: center;
+    padding: 4pt 0 0 0;
+  }
+
+  /* ---------- Bill-to + Account Summary ---------- */
+  .top-block {
+    display: table;
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 12pt;
+  }
+  .top-block > div { display: table-cell; vertical-align: top; }
+  .bill-to { width: 55%; padding-right: 0.25in; }
+  .bill-to .bill-name { font-size: 12pt; font-weight: bold; color: #1A1A1A; margin-bottom: 3pt; }
+  .bill-to .bill-line { font-size: 9pt; color: #1A1A1A; line-height: 1.35; }
+  .bill-to .client-no { font-size: 9pt; color: #1A1A1A; margin-top: 6pt; }
+
+  .account-summary {
+    width: 45%;
+    background: var(--brand-tint);       /* docx cell shading */
+    border: 0.5pt solid #E7E6E6;
+    padding: 8pt 10pt;
+  }
+  .account-summary .as-heading {
+    font-size: 8pt;
+    font-weight: bold;
+    color: var(--brand-primary);
+    letter-spacing: 0.5pt;
+    text-align: right;
+    margin-bottom: 5pt;
+  }
+  .as-row {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8pt;
+    font-size: 8.5pt;
+    color: #555555;
+    text-align: right;
+    padding: 1.5pt 0;
+  }
+  .as-row .as-amount { min-width: 0.9in; }
+  .as-due {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8pt;
+    font-size: 14pt;           /* sz 28 half-points */
+    font-weight: bold;
+    color: var(--brand-primary);
+    text-align: right;
+    margin-top: 5pt;
+    padding-top: 4pt;
+    border-top: 1pt solid var(--brand-accent);
+  }
+  .as-credit-msg {
+    font-size: 9pt;
+    color: #1A1A1A;
+    text-align: right;
+    margin-top: 5pt;
+  }
+
+  /* ---------- Payment terms gold bar ---------- */
+  .terms-bar {
+    /* gold textbox: theme accent4 = var(--brand-accent), thin black outline, white bold text */
+    display: inline-block;
+    background: var(--brand-accent);
+    border: 0.75pt solid #000000;
+    color: #FFFFFF;
+    font-weight: bold;
+    font-size: 10pt;
+    padding: 4pt 10pt;
+    margin: 2pt 0 10pt 0;
+  }
+
+  /* ---------- Section headings ---------- */
+  .section-heading {
+    font-size: 8.5pt;
+    font-weight: bold;
+    color: var(--brand-primary);
+    margin: 10pt 0 4pt 0;
+  }
+  .section-note {
+    font-size: 8pt;
+    font-weight: bold;
+    color: #999999;
+    margin: 0 0 5pt 0;
+  }
+
+  /* ---------- Data tables ---------- */
+  table.data {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+  }
+  table.data th, table.data td {
+    border: 0.5pt solid #000000;   /* docx single sz=4 auto borders */
+    text-align: center;
+    padding: 3pt 4pt;
+  }
+  table.data th {
+    background: var(--brand-primary);
+    color: #FFFFFF;
+    font-weight: bold;
+    font-size: 9pt;                /* sz 18 half-points */
+  }
+  table.data td { font-size: 8.5pt; color: #1A1A1A; }
+
+  table.data.invoice-detail td { background: #F7F7F7; }
+  table.data.unapplied td { background: var(--brand-tint); }
+  table.data.unapplied tr.total-row td { background: #FFFFFF; font-weight: bold; font-size: 9pt; }
+  table.data.unapplied tr.total-row td.no-border { border: none; }
+  table.data.aging td { background: #F7F7F7; }
+  table.data.aging td.aging-red { color: #B5271E; }
+  table.data.aging td.aging-180 { background: #FDECEB; color: #B5271E; }
+
+  /* ---------- Totals recap (right-aligned shaded box, gold rules) ---------- */
+  .totals-recap {
+    min-width: 2.9in;              /* docx tblGrid 4176 twips, tblInd 5972 -> right side */
+    width: max-content;
+    max-width: 100%;
+    margin: 12pt 0 12pt auto;
+    background: var(--brand-tint);
+    border: 0.5pt solid #F2F2F2;
+  }
+  .totals-recap .tr-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 6pt;
+    font-size: 8.5pt;
+    color: #555555;
+    padding: 3.5pt 8pt;
+    border-bottom: 1pt solid var(--brand-accent);   /* docx insideH single sz=8 FFCB00 */
+  }
+  .totals-recap .tr-due {
+    display: flex;
+    justify-content: space-between;
+    white-space: nowrap;
+    gap: 12pt;
+    font-size: 14pt;
+    font-weight: bold;
+    color: var(--brand-primary);
+    padding: 4.5pt 8pt;
+    border-bottom: none;
+  }
+  .totals-recap .tr-credit-msg {
+    font-size: 8.5pt;
+    color: #1A1A1A;
+    max-width: 2.7in;
+    white-space: normal;
+    padding: 0 8pt 5pt 8pt;
+  }
+
+  /* ---------- Payment & remittance footer ---------- */
+  .remit-wrap { break-inside: avoid; }
+  .remit-bar {
+    background: var(--brand-primary);
+    color: #FFFFFF;
+    font-weight: bold;
+    font-size: 8pt;
+    letter-spacing: 0.5pt;
+    text-align: center;
+    padding: 4pt 0;
+    border: 0.5pt solid #000000;
+    border-bottom: none;
+  }
+  table.remit {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+  }
+  table.remit td {
+    border: 0.5pt solid #000000;
+    vertical-align: top;
+    padding: 5pt 8pt;
+    background: #FFFFFF;
+  }
+  table.remit .remit-label {
+    font-size: 8pt;
+    font-weight: bold;
+    color: var(--brand-primary);
+    margin-bottom: 2.5pt;
+  }
+  table.remit .remit-line { font-size: 7.5pt; color: #555555; line-height: 1.4; }
+  table.remit a { color: #0563C1; text-decoration: underline; }
+
+  /* The ONLINE cell's URL, repeated as something a phone can read. It sits in that cell rather
+     than in a fourth column because the QR IS the online payment method, and because ONLINE
+     carries one line of text where CHECK carries three and WIRE/ACH four — the vertical room is
+     already there, so no column has to be narrowed to make space.
+
+     Sized in mm, not pt: a QR is read by a camera, and below roughly 20mm the modules of a
+     URL-length symbol stop resolving on a phone held at arm's length. The four-module quiet zone
+     is inside the SVG ({{qr}}), so the white gap around the symbol survives sitting against this
+     cell's border — nothing here should tighten around the image. */
+  table.remit .remit-qr { margin-top: 5pt; }
+  table.remit .remit-qr img { display: block; width: 22mm; height: 22mm; }
+  table.remit .remit-qr .cap { display: block; font-size: 6.5pt; color: #777777; margin-top: 1.5pt; }
+
+  .footer-note {
+    text-align: center;
+    font-size: 8pt;
+    color: #555555;
+    margin-top: 8pt;
+  }
+  .footer-note .sep { color: #CCCCCC; }
+  .footer-thanks {
+    text-align: center;
+    font-size: 10pt;
+    font-weight: bold;
+    color: var(--brand-primary);
+    margin-top: 6pt;
+  }
+
+  .page-break { break-before: page; }
+</style>
+</head>
+<body>
+{{#each ts_invoice}}
+{{#unless @first}}<div class="page-break" style="break-before: page"></div>{{/unless}}
+<div class="statement">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="logo">
+      {{#if ../remit.checkPayee}}<span class="logo-name">{{../remit.checkPayee}}</span>{{/if}}
+    </div>
+    <div class="title-block">
+      <span class="title-banner">STATEMENT OF ACCOUNT</span>
+      <span class="title-date">{{../todayLong}}</span>
+    </div>
+  </div>
+
+  <!-- Bill-to + Account Summary -->
+  <div class="top-block">
+    <div class="bill-to">
+      <div class="bill-name">{{billName}}</div>
+      {{#each billAddress}}
+      <div class="bill-line">{{this}}</div>
+      {{/each}}
+      <div class="client-no">CLIENT NO.: {{clientNumber}}</div>
+    </div>
+    <div class="account-summary">
+      <div class="as-heading">ACCOUNT SUMMARY</div>
+      <div class="as-row">
+        <span>Total Outstanding Invoices</span>
+        <span class="as-amount">{{currency totals.outstanding}}</span>
+      </div>
+      <div class="as-row">
+        <span>Unapplied Payments</span>
+        <span class="as-amount">({{currency totals.unappliedPayments}})</span>
+      </div>
+      <div class="as-due">
+        <span>{{amountDueLabel}}</span>
+        <span>{{currency totals.amountDue}}</span>
+      </div>
+      {{#if creditBalanceMessage}}
+      <div class="as-credit-msg">{{creditBalanceMessage}}</div>
+      {{/if}}
+    </div>
+  </div>
+
+  <!-- Payment terms -->
+  <div>
+    <span class="terms-bar">Payment is due {{paymentTermsText}}</span>
+  </div>
+
+  <!-- Invoice Detail -->
+  <div class="section-heading">Invoice Detail</div>
+  <table class="data invoice-detail">
+    <thead>
+      <tr>
+        <th>Date</th>
+        <th>Type</th>
+        <th>Reference</th>
+        <th>Amount</th>
+        <th>Payment</th>
+        <th>Adjustment</th>
+        <th>Balance</th>
+      </tr>
+    </thead>
+    <tbody>
+      {{#each account}}
+      <tr>
+        <td>{{formatDate openinvoices.ts_invoicedate "M/d/yyyy"}}</td>
+        <td>Invoice</td>
+        <td>{{openinvoices.ts_name}}</td>
+        <td>{{currency openinvoices.ts_total}}</td>
+        <td>{{currency openinvoices.ts_arpayments}}</td>
+        <td>{{currency openinvoices.ts_aradjustments}}</td>
+        <td>{{currency openinvoices.ts_remainingbalance}}</td>
+      </tr>
+      {{/each}}
+    </tbody>
+  </table>
+
+  {{#if openchecks.0}}
+  <!-- Unapplied Payments -->
+  <div class="section-heading">Unapplied Payments</div>
+  <div class="section-note">The following payments have been received but not yet applied to a specific invoice. These funds are available on your account.</div>
+  <table class="data unapplied">
+    <thead>
+      <tr>
+        <th>Date Received</th>
+        <th>Reference</th>
+        <th>Method</th>
+        <th>Amount</th>
+      </tr>
+    </thead>
+    <tbody>
+      {{#each openchecks}}
+      <tr>
+        <td>{{formatDate openchecks_ts_date "M/d/yyyy"}}</td>
+        <td>{{openchecks_ts_refnumber}}</td>
+        <td>{{#if [openchecks_ts_transactiontype@formatted]}}{{[openchecks_ts_transactiontype@formatted]}}{{else}}{{openchecks_ts_transactiontype}}{{/if}}</td>
+        <td>({{currency openchecks_ts_remaining}})</td>
+      </tr>
+      {{/each}}
+      <tr class="total-row">
+        <td class="no-border"></td>
+        <td class="no-border"></td>
+        <td>Total Unapplied:</td>
+        <td>({{currency totals.unappliedPayments}})</td>
+      </tr>
+    </tbody>
+  </table>
+  {{/if}}
+
+  <!-- Aging Summary -->
+  <div class="section-heading">Aging Summary</div>
+  <table class="data aging">
+    <thead>
+      <tr>
+        <th>Outstanding</th>
+        <th>Current</th>
+        <th>Over 30</th>
+        <th>Over 60</th>
+        <th>Over 90</th>
+        <th>Over 180</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>{{currency aging.outstanding}}</td>
+        <td>{{currency aging.current}}</td>
+        <td>{{currency aging.over30}}</td>
+        <td class="aging-red">{{currency aging.over60}}</td>
+        <td class="aging-red">{{currency aging.over90}}</td>
+        <td class="aging-180">{{currency aging.over180}}</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- Totals recap -->
+  <div class="totals-recap">
+    <div class="tr-row">
+      <span>Total Outstanding Invoices:</span>
+      <span>{{currency totals.outstanding}}</span>
+    </div>
+    <div class="tr-row">
+      <span>Less: Unapplied Payments:</span>
+      <span>({{currency totals.unappliedPayments}})</span>
+    </div>
+    <div class="tr-due">
+      <span>{{amountDueLabel}}</span>
+      <span>{{currency totals.amountDue}}</span>
+    </div>
+    {{#if creditBalanceMessage}}
+    <div class="tr-credit-msg">{{creditBalanceMessage}}</div>
+    {{/if}}
+  </div>
+
+  <!-- Payment & Remittance -->
+  <div class="remit-wrap">
+    <div class="remit-bar">PAYMENT &amp; REMITTANCE</div>
+    <table class="remit">
+      <tr>
+        <td>
+          <div class="remit-label">ONLINE</div>
+          <div class="remit-line"><a href="{{../remit.onlineUrl}}">{{../remit.onlineUrl}}</a></div>
+          {{#if ../remit.onlineUrl}}
+          <div class="remit-qr">
+            <img src="{{qr ../remit.onlineUrl}}" alt="QR code linking to the online payment page">
+            <span class="cap">Scan to pay</span>
+          </div>
+          {{/if}}
+        </td>
+        <td>
+          <div class="remit-label">CHECK</div>
+          <div class="remit-line">{{../remit.checkPayee}}{{#each ../remit.checkAddress}}<br>{{this}}{{/each}}</div>
+        </td>
+        <td>
+          <div class="remit-label">WIRE / ACH</div>
+          <div class="remit-line">{{../remit.bankName}}{{#if ../remit.bankAddress}}<br>{{../remit.bankAddress}}{{/if}}{{#if ../remit.aba}}<br>ABA: {{../remit.aba}}{{/if}}{{#if ../remit.acct}}<br>Acct: {{../remit.acct}}{{/if}}</div>
+        </td>
+      </tr>
+    </table>
+    <div class="footer-note">Please include your invoice number with your payment{{#if ../remit.phone}}&nbsp;&nbsp;<span class="sep">|</span>&nbsp;&nbsp;For inquiries: {{../remit.phone}}{{/if}}</div>
+    <div class="footer-thanks">Thank you for your business!</div>
+  </div>
+
+</div>
+{{/each}}
+</body>
+</html>

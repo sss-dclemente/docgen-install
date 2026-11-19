@@ -1,0 +1,19 @@
+<fetch distinct="true">
+  <entity name="msdyn_customerasset">
+    <attribute name="msdyn_customerassetid" />
+    <attribute name="msdyn_name" />
+    <attribute name="msdyn_assettag" />
+    <attribute name="msdyn_deviceid" />
+    <attribute name="msdyn_product" />
+    <attribute name="msdyn_customerassetcategory" />
+    <attribute name="msdyn_functionallocation" />
+    <attribute name="msdyn_parentasset" />
+    <attribute name="msdyn_manufacturingdate" />
+    <link-entity name="msdyn_workorder" from="msdyn_customerasset" to="msdyn_customerassetid" link-type="inner" alias="wo">
+      <attribute name="msdyn_workorderid" alias="msdyn_workorderid" />
+      <filter type="and">
+        <condition attribute="msdyn_workorderid" operator="eq" value="@entityId@" />
+      </filter>
+    </link-entity>
+  </entity>
+</fetch>

@@ -1,0 +1,26 @@
+<fetch>
+  <entity name="msdyn_workorder">
+    <attribute name="msdyn_workorderid" />
+    <attribute name="msdyn_name" />
+    <attribute name="msdyn_workordersummary" />
+    <attribute name="msdyn_primaryincidentdescription" />
+    <attribute name="msdyn_primaryincidenttype" />
+    <attribute name="msdyn_workordertype" />
+    <attribute name="msdyn_systemstatus" />
+    <attribute name="msdyn_serviceaccount" />
+    <attribute name="msdyn_datewindowstart" />
+    <attribute name="msdyn_firstarrivedon" />
+    <attribute name="msdyn_completedon" />
+    <attribute name="msdyn_totalestimatedduration" />
+    <attribute name="msdyn_totalamount" />
+    <attribute name="msdyn_followuprequired" />
+    <attribute name="createdon" />
+    <attribute name="msdyn_customerasset" alias="msdyn_customerassetid" />
+    <order attribute="createdon" descending="true" />
+    <filter type="and">
+      <condition attribute="msdyn_customerasset" operator="eq" value="@entityId@" />
+      <!-- @since@ is a runtime prompt (manifest "parameters"): the Generate button asks for it. -->
+      <condition attribute="createdon" operator="on-or-after" value="@since@" />
+    </filter>
+  </entity>
+</fetch>

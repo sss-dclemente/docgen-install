@@ -1,0 +1,25 @@
+<fetch>
+  <entity name="msdyn_project">
+    <attribute name="msdyn_projectid" />
+    <attribute name="msdyn_subject" />
+    <attribute name="msdyn_description" />
+    <attribute name="msdyn_comments" />
+    <attribute name="msdyn_customer" />
+    <attribute name="msdyn_salesorderid" />
+    <attribute name="msdyn_contractorganizationalunitid" />
+    <attribute name="msdyn_projectmanager" />
+    <attribute name="msdyn_scheduledstart" />
+    <attribute name="msdyn_finish" />
+    <attribute name="msdyn_progress" />
+    <attribute name="msdyn_overallprojectstatus" />
+    <attribute name="msdyn_plannedsales" />
+    <attribute name="msdyn_actualsales" />
+    <attribute name="msdyn_totalplannedcost" />
+    <attribute name="msdyn_totalactualcost" />
+    <attribute name="transactioncurrencyid" />
+    <attribute name="statuscode" />
+    <filter type="and">
+      <condition attribute="msdyn_projectid" operator="eq" value="@entityId@" />
+    </filter>
+  </entity>
+</fetch>

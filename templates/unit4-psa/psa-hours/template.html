@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Hours</title>
+<style>
+  :root {
+    --brand-primary: #0F6E6E;
+    --brand-primary-dark: #0A5252;
+    --brand-tint: #E6F1F0;
+    --brand-ink: #1A1A1A;
+    --brand-muted: #666666;
+    --brand-rule: #D8E3E2;
+    --font-brand: "Lato", "Helvetica Neue", Arial, "Liberation Sans", sans-serif;
+  }
+  @page { size: Letter; margin: 0.6in 0.6in 0.7in 0.6in; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { font-family: var(--font-brand); font-size: 10pt; color: var(--brand-ink);
+    -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+  .header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 22pt; }
+  .wordmark { font-weight: 900; font-size: 22pt; letter-spacing: -0.5pt; color: var(--brand-primary); }
+  .wordmark .accent { color: var(--brand-primary-dark); }
+  .issuer { font-size: 8.5pt; color: var(--brand-muted); margin-top: 3pt; line-height: 1.4; }
+  .doc-title { text-align: right; }
+  .doc-title .banner { display: inline-block; background: var(--brand-primary-dark); color: #fff;
+    font-weight: 700; font-size: 15pt; letter-spacing: 1pt; padding: 4pt 14pt; }
+  .doc-meta { margin-top: 8pt; font-size: 9pt; color: var(--brand-muted); line-height: 1.6; }
+  .doc-meta b { color: var(--brand-ink); }
+
+  .parties { display: flex; justify-content: space-between; gap: 24pt; margin-bottom: 20pt; }
+  .party { flex: 1; }
+  .party .label { font-size: 7.5pt; text-transform: uppercase; letter-spacing: 1pt;
+    color: var(--brand-primary); font-weight: 700; margin-bottom: 4pt; }
+  .party .name { font-weight: 700; font-size: 11pt; }
+  .party .addr { color: var(--brand-muted); font-size: 9pt; line-height: 1.5; margin-top: 2pt; }
+
+  table.lines { width: 100%; border-collapse: collapse; margin-bottom: 16pt; }
+  table.lines thead th { background: var(--brand-primary); color: #fff; font-size: 8.5pt;
+    text-transform: uppercase; letter-spacing: 0.5pt; text-align: left; padding: 7pt 10pt; }
+  table.lines thead th.num { text-align: right; }
+  table.lines tbody td { padding: 7pt 10pt; border-bottom: 0.75pt solid var(--brand-rule); font-size: 9.5pt; vertical-align: top; }
+  table.lines tbody td.num { text-align: right; white-space: nowrap; }
+  table.lines tbody tr:nth-child(even) td { background: var(--brand-tint); }
+
+  .totals { width: 44%; margin-left: auto; }
+  .totals tr td { padding: 5pt 10pt; font-size: 10pt; }
+  .totals tr td.lbl { color: var(--brand-muted); }
+  .totals tr td.val { text-align: right; white-space: nowrap; }
+  .totals tr.grand td { border-top: 1.5pt solid var(--brand-primary-dark);
+    font-weight: 800; font-size: 12pt; color: var(--brand-primary-dark); padding-top: 8pt; }
+
+  .footer { margin-top: 26pt; padding-top: 10pt; border-top: 0.75pt solid var(--brand-rule);
+    font-size: 8.5pt; color: var(--brand-muted); line-height: 1.6; }
+  .footer .due { color: var(--brand-primary-dark); font-weight: 700; }
+
+  .page-break { break-before: page; }
+
+  .section-label { font-size: 7.5pt; text-transform: uppercase; letter-spacing: 1pt;
+    color: var(--brand-primary); font-weight: 700; margin-bottom: 6pt; }
+  /* The description is Markdown typed by a person, rendered to a small set of tags by
+     {{markdown}}. The rules below are the whole type scale for that content: the field carries
+     structure, this file decides what structure looks like, and nothing in the field can
+     override it (the renderer escapes markup rather than passing it through). */
+  .delivered { background: var(--brand-tint); border-left: 3pt solid var(--brand-primary);
+    padding: 12pt 16pt; font-size: 9.5pt; line-height: 1.55; }
+  .delivered > :first-child { margin-top: 0; }
+  .delivered > :last-child { margin-bottom: 0; }
+  .delivered h1 { font-size: 12pt; color: var(--brand-primary-dark); margin: 0 0 6pt; }
+  .delivered h2, .delivered h3 { font-size: 10.5pt; color: var(--brand-primary-dark);
+    margin: 12pt 0 4pt; }
+  .delivered p { margin: 0 0 6pt; }
+  .delivered ul, .delivered ol { margin: 0 0 8pt 14pt; }
+  .delivered li { margin-bottom: 2pt; }
+  /* A rule between sections is how people separate a written summary, so it gets the document's
+     own hairline instead of the browser's 3D default. */
+  .delivered hr { border: none; border-top: 0.75pt solid var(--brand-rule); margin: 10pt 0; }
+  .delivered blockquote { margin: 0 0 6pt 10pt; padding-left: 8pt;
+    border-left: 2pt solid var(--brand-rule); color: var(--brand-muted); }
+  .delivered code { font-family: "Liberation Mono", monospace; font-size: 9pt; }
+  .delivered a { color: var(--brand-primary-dark); }
+  table.glance { width: 100%; border-collapse: collapse; margin-top: 20pt; }
+  table.glance td { padding: 7pt 10pt; border-top: 0.75pt solid var(--brand-rule); font-size: 10pt; }
+  table.glance td.lbl { color: var(--brand-muted); }
+  table.glance td.val { text-align: right; font-weight: 700; white-space: nowrap; }
+</style>
+</head>
+<body>
+{{#with invoice.0}}
+  {{!-- Cover page: what was delivered, in the words captured on the invoice itself.
+       Skipped entirely when the invoice has no description, so an invoice without one
+       still renders exactly the single hours page it rendered before.
+
+       description is Markdown. {{markdown}} escapes any markup in it, which is what lets its
+       output be written unescaped here — binding the field raw, through a triple-stash, would let
+       it carry its own <style> into this page and restyle the document around it. --}}
+  {{#if description}}
+  <div class="header">
+    <div>
+      <div class="wordmark">Simple<span class="accent">Smooth</span>Safe</div>
+    </div>
+    <div class="doc-title">
+      <span class="banner">DELIVERED</span>
+      <div class="doc-meta">
+        <div>Invoice <b>{{invoicenumber}}</b></div>
+        <div>Invoice date: <b>{{formatDate createdon "MMM d, yyyy"}}</b></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="parties">
+    <div class="party">
+      <div class="label">Bill To</div>
+      <div class="name">{{customer.name}}</div>
+      {{#if customer.address}}<div class="addr">{{customer.address}}</div>{{/if}}
+    </div>
+    <div class="party" style="text-align:right;">
+      <div class="label">Project</div>
+      <div class="name">{{project.name}}</div>
+      <div class="addr">
+        {{#if project.number}}Project #{{project.number}}<br>{{/if}}
+        {{#if psa_period}}Period {{psa_period}} / {{psa_year}}{{/if}}
+      </div>
+    </div>
+  </div>
+
+  <div class="section-label">Summary of Work Delivered</div>
+  <div class="delivered">{{markdown description}}</div>
+
+  <table class="glance">
+    <tr><td class="lbl">Total Hours</td><td class="val">{{number (sum hours "psa_hours")}}</td></tr>
+    <tr><td class="lbl">Total</td><td class="val">{{currency (sum hours "psa_sellingamount")}}</td></tr>
+  </table>
+
+  <div class="footer">
+    <div>Hours backing this summary are detailed on the following page.</div>
+  </div>
+
+  <div class="page-break"></div>
+  {{/if}}
+
+  <div class="header">
+    <div>
+      <div class="wordmark">Simple<span class="accent">Smooth</span>Safe</div>
+    </div>
+    <div class="doc-title">
+      <span class="banner">HOURS</span>
+      <div class="doc-meta">
+        <div>Invoice <b>{{invoicenumber}}</b></div>
+        <div>Invoice date: <b>{{formatDate createdon "MMM d, yyyy"}}</b></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="parties">
+    <div class="party">
+      <div class="label">Bill To</div>
+      <div class="name">{{customer.name}}</div>
+      {{#if customer.address}}<div class="addr">{{customer.address}}</div>{{/if}}
+    </div>
+    <div class="party" style="text-align:right;">
+      <div class="label">Project</div>
+      <div class="name">{{project.name}}</div>
+      <div class="addr">
+        {{#if project.number}}Project #{{project.number}}<br>{{/if}}
+        {{#if psa_period}}Period {{psa_period}} / {{psa_year}}{{/if}}
+      </div>
+    </div>
+  </div>
+
+  <table class="lines">
+    <thead>
+      <tr>
+        <th>Description</th>
+        <th class="num">Date</th>
+        <th class="num">Hours</th>
+        <th class="num">Unit Price</th>
+        <th class="num">Total</th>
+      </tr>
+    </thead>
+    <tbody>
+      {{#each hours}}
+      <tr>
+        <td>{{#if psa_name}}{{psa_name}}{{else}}&mdash;{{/if}}</td>
+        <td class="num">{{formatDate psa_start "MMM d, yyyy"}}</td>
+        <td class="num">{{number psa_hours}}</td>
+        <td class="num">{{currency psa_sellingpriceperunit}}</td>
+        <td class="num">{{currency psa_sellingamount}}</td>
+      </tr>
+      {{/each}}
+    </tbody>
+  </table>
+
+  <table class="totals">
+    <tr><td class="lbl">Total Hours</td><td class="val">{{number (sum hours "psa_hours")}}</td></tr>
+    <tr class="grand"><td class="lbl">Total</td><td class="val">{{currency (sum hours "psa_sellingamount")}}</td></tr>
+  </table>
+
+  <div class="footer">
+    <div>Detail of hours billed under invoice {{invoicenumber}}.</div>
+  </div>
+{{/with}}
+</body>
+</html>

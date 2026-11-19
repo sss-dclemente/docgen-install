@@ -1,0 +1,27 @@
+<fetch>
+  <entity name="entitlement">
+    <attribute name="entitlementid" />
+    <attribute name="name" />
+    <attribute name="description" />
+    <attribute name="customerid" />
+    <attribute name="emailaddress" />
+    <attribute name="startdate" />
+    <attribute name="enddate" />
+    <attribute name="allocationtypecode" />
+    <attribute name="decreaseremainingon" />
+    <attribute name="totalterms" />
+    <attribute name="remainingterms" />
+    <attribute name="restrictcasecreation" />
+    <attribute name="kbaccesslevel" />
+    <attribute name="slaid" />
+    <attribute name="entitlementtemplateid" />
+    <attribute name="isdefault" />
+    <attribute name="statecode" />
+    <attribute name="statuscode" />
+    <attribute name="ownerid" />
+    <attribute name="createdon" />
+    <filter type="and">
+      <condition attribute="entitlementid" operator="eq" value="@entityId@" />
+    </filter>
+  </entity>
+</fetch>
