@@ -18,6 +18,41 @@
       "parentDataset": null,
       "parentKeyField": null,
       "fetchXmlFile": "datasets/invoices.xml"
+    },
+    {
+      "name": "open",
+      "order": 2,
+      "parentDataset": null,
+      "parentKeyField": null,
+      "fetchXmlFile": "datasets/open.xml"
+    },
+    {
+      "name": "pastdue",
+      "order": 3,
+      "parentDataset": null,
+      "parentKeyField": null,
+      "fetchXmlFile": "datasets/pastdue.xml"
+    },
+    {
+      "name": "over30",
+      "order": 4,
+      "parentDataset": null,
+      "parentKeyField": null,
+      "fetchXmlFile": "datasets/over30.xml"
+    },
+    {
+      "name": "over60",
+      "order": 5,
+      "parentDataset": null,
+      "parentKeyField": null,
+      "fetchXmlFile": "datasets/over60.xml"
+    },
+    {
+      "name": "over90",
+      "order": 6,
+      "parentDataset": null,
+      "parentKeyField": null,
+      "fetchXmlFile": "datasets/over90.xml"
     }
   ]
 }
