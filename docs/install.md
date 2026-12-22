@@ -29,6 +29,8 @@ One managed solution + Azure rendering API + a few config values.
 
 ## Fast path: one command in Azure Cloud Shell
 
+> **DocGen already installed and in use?** Follow [Upgrade](#upgrade) instead.
+
 `infra/install.sh` does the whole install, Azure and Dataverse, as you, in one run. It needs only
 what [Azure Cloud Shell](https://shell.azure.com) (Bash) already has: `az`, `node`, `unzip`,
 `openssl`. No PowerShell, no PAC CLI, no GitHub access. Expect about 20–30 minutes, most of it the
@@ -187,6 +189,128 @@ npm run health -- --env <env>
 ```
 
 Resolves a template, grabs a sample record of its target table, calls `sss_GenerateDocument`, and asserts a real PDF comes back — exit 0 green / 1 red. Or manually: open a record of the template's table → **Generate Document** → pick a template → a PDF downloads.
+
+## Upgrade, rollback, uninstall
+
+By inspection only, like the rest of this page: none of it has been run against a client tenant.
+Names below are `install.sh`'s defaults: resource group `rg-sss-docgen-<envn>`, container app
+`sss-docgen-<envn>-app`, app registration `sss-docgen-<envn>` (`<envn>` = `ENVN`, default `prd`).
+
+### Upgrade
+
+> **Do not re-run `infra/install.sh` to upgrade an environment that is already live.** It is the
+> installer. On a live environment it also seeds every template, which replaces any HTML or FetchXML
+> edited there, and redeploys the whole container definition, which sets `Caller__Mode` to `Enforce`
+> and puts every setting the script does not pass (business time zone, delivery options, licensing
+> key when omitted) back to its default. Use the steps below: solution first, image second,
+> templates one by one.
+
+Run all of it on a sandbox first, then on production.
+
+**1. Record what is running**
+
+- **Solutions** → `SSSDocGen`: note the version, and check it is **managed**. If it is unmanaged,
+  stop and contact Simple Smooth Safe: that is a migration, not an upgrade.
+- The current image (your rollback) and container settings:
+
+```bash
+az containerapp show -n sss-docgen-<envn>-app -g rg-sss-docgen-<envn> \
+  --query "properties.template.containers[0].{image:image,env:env[].{name:name,value:value}}" -o json
+```
+
+- The Entra app has the `DocGen.Invoke` app role **and** it is assigned to the app's own service
+  principal ([tenant-setup.md](tenant-setup.md) §3.6). Without it every render returns 403.
+
+**2. Back up**
+
+- Take a Dataverse environment backup (Power Platform admin center → **Backups**).
+- Export the rows of `sss_documenttemplate`, `sss_templatedataset`, `sss_remittance` and
+  `sss_docgenlicense`.
+
+**3. Import the solution, before the image**
+
+A new image can read columns an old solution does not have, and then every render fails. In Cloud
+Shell, from a **new** folder holding the new bundle, set the install inputs plus `IMAGE_TAG=<version>`
+and add `--check-inputs`: it changes nothing in your tenant, and downloads the solution zip if the
+bundle does not carry it. Then:
+
+```bash
+npm ci --omit=dev
+export DATAVERSE_URL=https://<org>.crm4.dynamics.com
+export DATAVERSE_TOKEN=$(az account get-access-token --resource "$DATAVERSE_URL" --query accessToken -o tsv)
+ZIP=solution/dist/SSSDocGen_managed.zip
+VERSION=$(unzip -p "$ZIP" solution.xml | grep -o '<Version>[^<]*' | cut -d'>' -f2)
+node tools/install-dataverse.mjs import --zip "$ZIP" --version "$VERSION"
+node tools/install-dataverse.mjs wait-key
+```
+
+The token lasts about an hour; repeat its `export` line if a later step returns 401. The import is
+skipped when the installed version is the same or higher. It is an **update**
+(`ImportSolutionAsync`, no holding solution): components the new version dropped stay in the org.
+Remove them by hand if the release notes name any. If it stops on a component name that already
+exists, another solution owns that component; resolve that before you retry.
+
+**4. Update the image only**
+
+Copy the new image into your registry, then change nothing on the container but the image:
+
+```bash
+az acr import --name <your-acr> --source <SSS_REGISTRY>/sss-docgen-api:<version> \
+  --image sss-docgen-api:<version> --username <SSS_REGISTRY_USER> --password <SSS_REGISTRY_TOKEN>
+
+az containerapp update -n sss-docgen-<envn>-app -g rg-sss-docgen-<envn> \
+  --image <your-acr>.azurecr.io/sss-docgen-api:<version>
+```
+
+If step 1 showed no `Caller__Mode`, add `--set-env-vars Caller__Mode=Audit` to that update: an unset
+mode means `Enforce`, which refuses every render until both halves of the signing key exist. Create
+the key, watch who would be refused, and move to `Enforce` once nobody is
+([tenant-setup.md](tenant-setup.md) §4.4 and §5.4).
+
+**5. Check**
+
+```bash
+npm run health
+```
+
+It must end in `PASS`. Then, as an ordinary user, generate one document of each kind you use, and
+one stored on the record (`Attach=true`), which the health check does not cover. **Solutions** shows
+the new version.
+
+**6. Templates, only the ones you want**
+
+```bash
+npm run seed -- --all --dry-run       # what would change; writes nothing
+npm run seed <code>                   # one template
+```
+
+Seeding replaces the template in the environment with the bundle's copy. For a template that was
+edited there, carry the edit into the bundle's file first, or leave that template alone. If the run
+would delete dataset rows, it stops and lists them; add `-- --yes` only after checking the list.
+
+### Rollback
+
+- **API (container):** put back the image you recorded in step 1:
+  `az containerapp update -n sss-docgen-<envn>-app -g rg-sss-docgen-<envn> --image <previous-image>`.
+- **Solution:** Dataverse does not import a managed solution over a higher version, so there is no
+  downgrade. Fix forward: ship the previous content with a **higher** `<Version>`. Uninstalling to
+  reinstall the old version deletes all DocGen data (see below); do not do it to roll back.
+- **Templates:** `npm run seed <code> -- --env <env>` from the previous release's
+  `templates/` restores a template's content; it is one transaction per template.
+
+### Uninstall
+
+Deleting the managed solution deletes its tables **and every row in them**: templates, datasets,
+licence rows (`sss_docgenlicense`) and remittance rows. Export what the client edited first
+(**Advanced find** → Export to Excel on each `sss_` table).
+
+1. Dataverse: remove the **Generate Document** buttons/flows the client added, then **Solutions** →
+   `SSSDocGen` → **Delete**. Then delete the four `SSS DocGen` security roles (created unmanaged
+   from `roles/`, so the solution delete leaves them) and the application user.
+2. Azure: `az group delete -n rg-sss-docgen-<envn>` (container app, registry, Key Vault). Key Vault is
+   soft-deleted; `az keyvault purge -n <vault>` if the name must be reused.
+3. Entra: `az ad app delete --id $(az ad app list --display-name sss-docgen-<envn> --query '[0].appId' -o tsv)`.
+4. Tell Simple Smooth Safe the `OrganizationId`, so the licence is marked revoked in the register.
 
 ## Notes
 
