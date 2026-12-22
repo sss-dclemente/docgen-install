@@ -27,7 +27,7 @@ import { getConfig, createClient, odataLiteral, repoRoot } from "./dataverse.mjs
 
 export const SOLUTION = "SSSDocGen";
 export const TEMPLATE_TABLE = "sss_documenttemplate";
-export const TEMPLATE_KEY = "sss_code_key";
+export const TEMPLATE_KEY_COLUMN = "sss_code";
 
 /** Solutions the package references but does not contain (install.md, Notes). `fatal: false`
  *  means the import still lands without it — only the invoice command bar button is affected. */
@@ -39,8 +39,17 @@ export const DEPENDENCIES = [
 
 /** Environment variables whose values must never be printed. */
 export const SECRET_VARS = new Set(["sss_DocGenClientSecret", "sss_DocGenCallerSigningKey"]);
-/** Not in the solution: created here when absent (tenant-setup.md §5.4, "the sixth"). */
-export const CREATED_VARS = new Set(["sss_DocGenCallerSigningKey"]);
+/**
+ * Not solution root components, so import does not create them. Created here as Text
+ * (type 100000000) when absent. Never Secret (100000005): a plug-in cannot call
+ * RetrieveEnvironmentVariableSecretValue. This tool does not choose KeyVault mode;
+ * docs/keyvault-cutover.md does, and only after a render.
+ */
+export const CREATED_VARS = new Set([
+  "sss_DocGenCallerSigningKey",
+  "sss_DocGenAuthMode",
+  "sss_DocGenKeyVaultUri",
+]);
 
 const sleepMs = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -152,16 +161,17 @@ export async function importSolution(client, { zipBase64, version, ...pollOpts }
 export async function waitForKey(client, pollOpts = {}) {
   return poll(async () => {
     const res = await client.get(
-      `EntityDefinitions(LogicalName=${odataLiteral(TEMPLATE_TABLE)})/Keys?$select=LogicalName,EntityKeyIndexStatus`,
+      `EntityDefinitions(LogicalName=${odataLiteral(TEMPLATE_TABLE)})/Keys?$select=LogicalName,KeyAttributes,EntityKeyIndexStatus`,
     );
-    const key = (res.body?.value ?? []).find((k) => k.LogicalName === TEMPLATE_KEY);
+    // By column, not by name: a wrong name here waits the full 15 minutes on a healthy key.
+    const key = (res.body?.value ?? []).find((k) => k.KeyAttributes?.join() === TEMPLATE_KEY_COLUMN);
     if (!key) return undefined;
     if (key.EntityKeyIndexStatus === "Active") return "Active";
     if (key.EntityKeyIndexStatus === "Failed") {
-      throw new Error(`Alternate key ${TEMPLATE_KEY} failed to build. Fix duplicate sss_code values, then reactivate it (maker portal → table → Keys).`);
+      throw new Error(`Alternate key ${key.LogicalName} failed to build. Fix duplicate sss_code values, then reactivate it (maker portal → table → Keys).`);
     }
     return undefined;
-  }, { what: `alternate key ${TEMPLATE_KEY} to become Active`, intervalMs: 10_000, timeoutMs: 15 * 60_000, ...pollOpts });
+  }, { what: `the alternate key on ${TEMPLATE_KEY_COLUMN} to become Active`, intervalMs: 10_000, timeoutMs: 15 * 60_000, ...pollOpts });
 }
 
 // ---------------------------------------------------------------------------- environment variables
@@ -359,7 +369,7 @@ async function main() {
     }
     case "wait-key":
       await waitForKey(client);
-      console.log(`  ${TEMPLATE_KEY} is Active.`);
+      console.log(`  The alternate key on ${TEMPLATE_KEY_COLUMN} is Active.`);
       break;
     case "env-vars":
       await setEnvironmentVariables(client, parseAssignments(fs.readFileSync(0, "utf8")));

@@ -75,17 +75,18 @@ environment creates them (definitions only, never values). Every one is a **Text
 > empty and every render fails. The env-var **type is immutable** once created; if yours is
 > Secret, delete and recreate it as Text under the same schema name.
 >
-> The way off the Text copy is `sss_DocGenAuthMode` = `KeyVault` plus `sss_DocGenKeyVaultUri`.
-> The plug-in then reads `entra-client-secret` from Key Vault with its managed identity and does
-> not read `sss_DocGenClientSecret` at all. That cutover is manual and is not done by registering
-> the assembly.
+> The way off the Text copy is `sss_DocGenAuthMode` = `KeyVault` plus `sss_DocGenKeyVaultUri`,
+> both still **Text**. The plug-in then reads `entra-client-secret` from Key Vault with its
+> managed identity and does not read `sss_DocGenClientSecret` at all. That cutover is manual and
+> is not done by registering the assembly.
 >
-> **Do not switch `sss_DocGenAuthMode` yet.** The plug-in DLL currently shipped in the managed
-> solution predates Key Vault mode and does not read `sss_DocGenAuthMode`. Setting it does nothing
-> there, and clearing `sss_DocGenClientSecret` would break every render. Switch the mode only once the
-> environment runs a plug-in build that contains it (PR #110 adds the gate; the rebuilt assembly is
-> not shipped yet). [`segredo-key-vault.md`](segredo-key-vault.md) is the order;
-> [`security-and-compliance.md`](security-and-compliance.md) §4.4 is the risk until it is done.
+> The assembly in solution **1.0.0.12** does read `sss_DocGenAuthMode`. Switch the mode only in
+> an environment whose registered plug-in is that build or newer, and only after the managed
+> identity in [`segredo-key-vault.md`](segredo-key-vault.md) is bound. The order — turn the mode
+> on, render once, clear `sss_DocGenClientSecret`, record the date — is
+> [`keyvault-cutover.md`](keyvault-cutover.md). It does not flip production by itself.
+> [`security-and-compliance.md`](security-and-compliance.md) §4.4 is the risk until the date is
+> recorded.
 
 | Schema name | Type | Purpose | Example |
 |---|---|---|---|
@@ -99,11 +100,12 @@ environment creates them (definitions only, never values). Every one is a **Text
 | `sss_DocGenCallerSigningKey` | **Text**, optional; definition created by the schema migration | Key the caller assertion is signed with (§4); must equal the container's `callerSigningKey` | a long random string |
 
 > **Where the definitions come from.** The first five (`ApiBaseUrl`, `TenantId`, `ClientId`,
-> `Scope`, `ClientSecret`) ship in the solution. `sss_DocGenAuthMode`, `sss_DocGenKeyVaultUri`
-> and `sss_DocGenCallerSigningKey` are created, as **definitions only and never values**, by
-> the schema migration SSS runs per environment; they reach `solution/src` through
-> the next export from the org, not by hand-editing it. Until that migration has run in an
-> environment they do not exist there, and the plug-in treats each as absent.
+> `Scope`, `ClientSecret`) are what an install writes values for. `sss_DocGenAuthMode`,
+> `sss_DocGenKeyVaultUri` and `sss_DocGenCallerSigningKey` have XML under
+> `solution/src/environmentvariabledefinitions/`, and those files are in the zip, but they are
+> **not** solution root components, so importing the zip does not create them and does not set
+> `KeyVault`. `migrate-schema` step 8 creates the three as **Text definitions and never values**.
+> Until that has run, the plug-in treats each as absent, which keeps `ClientSecret` mode.
 >
 > **`sss_DocGenCallerSigningKey` must be Text, not Secret** — same reason as the client secret
 > above: `RetrieveEnvironmentVariableValue` does not resolve a Secret-typed variable, so the
@@ -118,7 +120,7 @@ environment creates them (definitions only, never values). Every one is a **Text
 
 ## 4. Custom API contract (for reference)
 
-Source of truth: `solution/src/CustomAPIs/*/` and the plug-ins' `InputParameters` / `OutputParameters`.
+Source of truth: `solution/src/customapis/*/` and the plug-ins' `InputParameters` / `OutputParameters`.
 
 ### `sss_GenerateDocument` (bound plugin: `SssDocGen.Plugins.GenerateDocumentPlugin`)
 

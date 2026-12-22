@@ -51,14 +51,15 @@ The script checks all three, read-only, before it changes anything.
 ```bash
 SUBSCRIPTION_ID=<subscription-guid> \
 DATAVERSE_URL=https://<org>.crm4.dynamics.com \
-ROLE_MANIFEST=roles/unit4-psa.json \
-SSS_REGISTRY=<registry>.azurecr.io SSS_REGISTRY_USER=<token-name> SSS_REGISTRY_TOKEN=<token> \
+ALERT_EMAIL=<admin@your-domain> \
 bash infra/install.sh
 ```
 
 `ROLE_MANIFEST` is your data model: `roles/unit4-psa.json` (invoice / `psa_*`) or
-`roles/practice-pro-365.json` (`ts_*`). There is no default on purpose; the wrong one creates a role
-that grants nothing. Optional: `LOCATION` (default `westeurope`), `ENVN` (`dev` | `tst` | `prd`,
+`roles/practice-pro-365.json` (`ts_*`). When unset, the script picks `practice-pro-365` if the
+`ts_invoice` table exists in the environment, else `unit4-psa`. `ALERT_EMAIL` is required and has no default: it is the address in **your**
+subscription that should receive the 5xx and replica-restart alerts. The install does not choose
+one. Optional: `LOCATION` (default `westeurope`), `ENVN` (`dev` | `tst` | `prd`,
 default `prd`), `LICENSING_PUBLIC_KEY` (if you already have one), `IMAGE_TAG` (default `stable`).
 `--check-inputs` validates the inputs and stops; `--help` lists everything.
 
@@ -76,7 +77,7 @@ command**.
 | 4 | Client secret and caller signing key, generated into Key Vault (kept on a re-run) |
 | 5 | Container image: imported from the Simple Smooth Safe registry |
 | 6 | Container app from `infra/main.bicep`, `AcrPull` + `Key Vault Secrets User` for its identity, redeploy |
-| 7 | Solution import (`ImportSolutionAsync`, polled) and the `sss_code_key` alternate key |
+| 7 | Solution import (`ImportSolutionAsync`, polled) and the `sss_codekey` alternate key |
 | 8 | Security roles from `roles/`: **SSS DocGen API**, **SSS DocGen Seed**, **SSS DocGen User**, **SSS DocGen Template Admin** |
 | 9 | All six environment variables (including `sss_DocGenCallerSigningKey`), the application user, and the render role on it |
 | 10 | Templates (`seed --all`, as you) and notes enabled on each template's target table |
@@ -122,7 +123,7 @@ pac solution import --path solution/dist/SSSDocGen_managed.zip --publish-changes
 
 ### 2. Confirm the alternate key is active
 
-`sss_documenttemplate` → **Keys** → `sss_code_key` must reach **Active** (async after import). The custom API resolves templates by `Code` through this key.
+`sss_documenttemplate` → **Keys** → `sss_codekey` must reach **Active** (async after import). The custom API resolves templates by `Code` through this key.
 
 ### 3. Set the environment variable values
 
@@ -198,86 +199,33 @@ Names below are `install.sh`'s defaults: resource group `rg-sss-docgen-<envn>`, 
 
 ### Upgrade
 
-> **Do not re-run `infra/install.sh` to upgrade an environment that is already live.** It is the
-> installer. On a live environment it also seeds every template, which replaces any HTML or FetchXML
-> edited there, and redeploys the whole container definition, which sets `Caller__Mode` to `Enforce`
-> and puts every setting the script does not pass (business time zone, delivery options, licensing
-> key when omitted) back to its default. Use the steps below: solution first, image second,
-> templates one by one.
-
-Run all of it on a sandbox first, then on production.
-
-**1. Record what is running**
-
-- **Solutions** → `SSSDocGen`: note the version, and check it is **managed**. If it is unmanaged,
-  stop and contact Simple Smooth Safe: that is a migration, not an upgrade.
-- The current image (your rollback) and container settings:
+Run it on a sandbox first, then on production. Before production, take a Dataverse backup (Power
+Platform admin center → **Backups**). In Cloud Shell, from the bundle folder:
 
 ```bash
-az containerapp show -n sss-docgen-<envn>-app -g rg-sss-docgen-<envn> \
-  --query "properties.template.containers[0].{image:image,env:env[].{name:name,value:value}}" -o json
+SUBSCRIPTION_ID=<guid> DATAVERSE_URL=https://<org>.crm4.dynamics.com bash infra/install.sh --upgrade
 ```
 
-- The Entra app has the `DocGen.Invoke` app role **and** it is assigned to the app's own service
-  principal ([tenant-setup.md](tenant-setup.md) §3.6). Without it every render returns 403.
+Same `ENVN` / `RESOURCE_GROUP` as the install if you overrode them; the registry is the one the
+container app already pulls from. `IMAGE_TAG` picks a
+release (default `stable`). It:
 
-**2. Back up**
+1. prints the running image and the `az containerapp update ... --image <old>` line that rolls it back;
+2. downloads the release's managed solution and imports it (skipped when the installed version is the
+   same or higher; an **update**, so components a release drops stay until removed by hand);
+3. copies the image into your registry and points the container at it **by digest**, changing nothing
+   else on the container, except `Caller__Mode=Audit` when both that setting and the signing key are missing (an unset mode means
+   `Enforce`, which refuses every render until the signing key exists; [tenant-setup.md](tenant-setup.md) §4.4);
+4. runs the health check (end-to-end PDF).
 
-- Take a Dataverse environment backup (Power Platform admin center → **Backups**).
-- Export the rows of `sss_documenttemplate`, `sss_templatedataset`, `sss_remittance` and
-  `sss_docgenlicense`.
+It never seeds templates and never redeploys `main.bicep`, so edited templates and container settings
+stay as they are. Do **not** run the plain installer on a live environment: that reseeds every
+template and resets every setting it does not pass.
 
-**3. Import the solution, before the image**
+`SSSDocGen` must be **managed** in the environment; if it is unmanaged, stop and contact Simple Smooth
+Safe (a migration, not an upgrade).
 
-A new image can read columns an old solution does not have, and then every render fails. In Cloud
-Shell, from a **new** folder holding the new bundle, set the install inputs plus `IMAGE_TAG=<version>`
-and add `--check-inputs`: it changes nothing in your tenant, and downloads the solution zip if the
-bundle does not carry it. Then:
-
-```bash
-npm ci --omit=dev
-export DATAVERSE_URL=https://<org>.crm4.dynamics.com
-export DATAVERSE_TOKEN=$(az account get-access-token --resource "$DATAVERSE_URL" --query accessToken -o tsv)
-ZIP=solution/dist/SSSDocGen_managed.zip
-VERSION=$(unzip -p "$ZIP" solution.xml | grep -o '<Version>[^<]*' | cut -d'>' -f2)
-node tools/install-dataverse.mjs import --zip "$ZIP" --version "$VERSION"
-node tools/install-dataverse.mjs wait-key
-```
-
-The token lasts about an hour; repeat its `export` line if a later step returns 401. The import is
-skipped when the installed version is the same or higher. It is an **update**
-(`ImportSolutionAsync`, no holding solution): components the new version dropped stay in the org.
-Remove them by hand if the release notes name any. If it stops on a component name that already
-exists, another solution owns that component; resolve that before you retry.
-
-**4. Update the image only**
-
-Copy the new image into your registry, then change nothing on the container but the image:
-
-```bash
-az acr import --name <your-acr> --source <SSS_REGISTRY>/sss-docgen-api:<version> \
-  --image sss-docgen-api:<version> --username <SSS_REGISTRY_USER> --password <SSS_REGISTRY_TOKEN>
-
-az containerapp update -n sss-docgen-<envn>-app -g rg-sss-docgen-<envn> \
-  --image <your-acr>.azurecr.io/sss-docgen-api:<version>
-```
-
-If step 1 showed no `Caller__Mode`, add `--set-env-vars Caller__Mode=Audit` to that update: an unset
-mode means `Enforce`, which refuses every render until both halves of the signing key exist. Create
-the key, watch who would be refused, and move to `Enforce` once nobody is
-([tenant-setup.md](tenant-setup.md) §4.4 and §5.4).
-
-**5. Check**
-
-```bash
-npm run health
-```
-
-It must end in `PASS`. Then, as an ordinary user, generate one document of each kind you use, and
-one stored on the record (`Attach=true`), which the health check does not cover. **Solutions** shows
-the new version.
-
-**6. Templates, only the ones you want**
+**Templates, only the ones you want** (optional, after the upgrade):
 
 ```bash
 npm run seed -- --all --dry-run       # what would change; writes nothing
@@ -327,10 +275,10 @@ Dataverse credentials, and every one of these commands is a live mutation.
 
 | Command / step | How far it was checked |
 |---|---|
-| `bash infra/install.sh --check-inputs`, `--help`, bad inputs | **Run here**: each input check, a missing registry token, unknown flags (`tools/install-dataverse.test.mjs`, last three tests). These stop before the first `az` call. |
-| `install-dataverse.mjs` steps (preflight, import + polling, `sss_code_key` wait, environment variables, application user + role, notes, licence) | **Run here against a mocked Web API** (`tools/install-dataverse.test.mjs`): create-or-skip on a second run, polling to success / failure / timeout, secret values not logged. The request shapes (`ImportSolutionAsync`, `asyncoperations`, `EntityDefinitions` PUT + `PublishXml`, `systemuserroles_association/$ref`) are from the Dataverse Web API reference, not observed against an org. |
+| `bash infra/install.sh --check-inputs`, `--help`, bad inputs | **Run here**: each input check, `--upgrade` without `ALERT_EMAIL`, unknown flags (`tools/install-dataverse.test.mjs`, last three tests). These stop before the first `az` call. |
+| `install-dataverse.mjs` steps (preflight, import + polling, `sss_codekey` wait, environment variables, application user + role, notes, licence) | **Run here against a mocked Web API** (`tools/install-dataverse.test.mjs`): create-or-skip on a second run, polling to success / failure / timeout, secret values not logged. The request shapes (`ImportSolutionAsync`, `asyncoperations`, `EntityDefinitions` PUT + `PublishXml`, `systemuserroles_association/$ref`) are from the Dataverse Web API reference, not observed against an org. |
 | `install.sh` steps 1–6 (`az ad`, `az rest` to Graph, `az acr import`, `az keyvault`, `az deployment group create`, role assignments) | By inspection only. They follow `infra/setup-azure.ps1` and [tenant-setup.md](tenant-setup.md) §3–§4; the Bicep parameters were checked against the `param` list of `infra/main.bicep`. `az keyvault secret set --file /dev/stdin` relies on Cloud Shell being Linux. |
 | `sync-role.mjs`, `seed.mjs`, `health-check.mjs` with `DATAVERSE_TOKEN` | By inspection only — the token mode is the one `tools/dataverse.mjs` documents; the tools themselves are unchanged and covered by their own tests. |
 | `install.sh --license <key>` | Mocked only (licence row create-or-skip). The `Status=ok` check reads `sss_GetDocGenUsage`, which needs the live container. |
-| `pac solution import …` and the other manual steps | By inspection only, as before. The zip's version is 1.0.0.12 (read from `solution.xml` inside `solution/dist/SSSDocGen_managed.zip`). |
+| `pac solution import …` and the other manual steps | By inspection only, as before. The zip's version is 1.0.0.13 (read from `solution.xml` inside `solution/dist/SSSDocGen_managed.zip`). |
 

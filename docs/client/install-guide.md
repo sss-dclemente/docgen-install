@@ -17,14 +17,12 @@ The script checks all three before it changes anything, and stops with a clear m
 **What Simple Smooth Safe sends you:**
 
 - The DocGen bundle, a `.zip` file.
-- Three registry values: `SSS_REGISTRY`, `SSS_REGISTRY_USER` and `SSS_REGISTRY_TOKEN`. They let your Azure copy the DocGen image once. The token is pull-only and expires after 30 days.
 - Optionally, `LICENSING_PUBLIC_KEY`. You can also add it later.
 
 **What you need to know about your environment:**
 
 - The Azure subscription id (`az account list -o table` shows it).
 - The Dataverse environment URL, such as `https://contoso.crm4.dynamics.com`.
-- Your data model: Unit4 PSA (invoice and `psa_*` tables) or Practice Pro 365 (`ts_*` tables). Ask Simple Smooth Safe if you are not sure.
 
 ## Step 1 · Open Cloud Shell and upload the bundle
 
@@ -44,8 +42,7 @@ Paste this, with your own values in place of the angle brackets:
 ```bash
 SUBSCRIPTION_ID=<subscription-guid> \
 DATAVERSE_URL=https://<org>.crm4.dynamics.com \
-ROLE_MANIFEST=roles/unit4-psa.json \
-SSS_REGISTRY=<registry> SSS_REGISTRY_USER=<user> SSS_REGISTRY_TOKEN=<token> \
+ALERT_EMAIL=<admin@your-domain> \
 bash infra/install.sh
 ```
 
@@ -53,8 +50,8 @@ bash infra/install.sh
 | --- | --- |
 | `SUBSCRIPTION_ID` | Your Azure subscription id |
 | `DATAVERSE_URL` | Your Dataverse environment URL |
-| `ROLE_MANIFEST` | `roles/unit4-psa.json` for Unit4 PSA, `roles/practice-pro-365.json` for Practice Pro 365 |
-| `SSS_REGISTRY`, `SSS_REGISTRY_USER`, `SSS_REGISTRY_TOKEN` | The three values from Simple Smooth Safe |
+| `ALERT_EMAIL` | The address in your organisation that should receive server-error and restart alerts. Required. The install does not choose one. |
+| `ROLE_MANIFEST` (optional) | Your data model. Detected for you: `roles/practice-pro-365.json` when the `ts_invoice` table exists, else `roles/unit4-psa.json` |
 | `LOCATION` (optional) | Azure region. Default `westeurope` |
 | `ENVN` (optional) | `dev`, `tst` or `prd`. Default `prd` |
 | `LICENSING_PUBLIC_KEY` (optional) | Only if Simple Smooth Safe already sent it |
@@ -85,6 +82,17 @@ It adds the licence and confirms its status is `ok`. Documents are produced with
 
 If you received `LICENSING_PUBLIC_KEY` only now, run the Step 2 command once more with it added, before this step.
 
+## Upgrade
+
+When Simple Smooth Safe announces a new release, open Cloud Shell in the same folder and run:
+
+```bash
+SUBSCRIPTION_ID=<subscription-guid> DATAVERSE_URL=https://<org>.crm4.dynamics.com \
+bash infra/install.sh --upgrade
+```
+
+It imports the new solution, then switches the service to the new image, then runs the health check. Your templates and settings are not touched. It prints the command that puts the previous image back, in case you need it. Run it on a sandbox first, then on production.
+
 ## Step 5 · Give people access
 
 The install creates four security roles. Assign two of them to people, in the Power Platform admin center:
@@ -112,7 +120,7 @@ After any fix, run the Step 2 command again. It continues from where it stopped.
 | A privilege or table does not exist | The `ROLE_MANIFEST` does not match your data model. Use the other one, or ask Simple Smooth Safe |
 | Solution `AppModuleWebResources` or `msdyn_AppFrameworkInfraExtensions` not installed | The environment has no model-driven apps enabled. Contact Microsoft support or Simple Smooth Safe |
 | Warning about `msdynce_Sales` | Only the Generate button on invoices is missing. You can add it to other tables later |
-| Image import fails | The registry token expired or was mistyped. Ask Simple Smooth Safe for a new one |
+| Image import fails | Cloud Shell could not reach `sssdocgenreleases.azurecr.io`. Check outbound access, then re-run |
 | Health check red: 403 | Permission is still spreading through Microsoft Entra ID. Wait 10 minutes and run again |
 | Health check red: no rows to render | Your environment has no record of the template's table yet. Create one and run again |
 

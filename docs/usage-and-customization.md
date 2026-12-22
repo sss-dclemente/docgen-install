@@ -288,6 +288,33 @@ must have had the schema migration run (SSS does this per environment) for the k
 unmigrated one it is silently dropped. See `IdempotencyKey` above for what it does not cover
 (simultaneous requests; the replayed call still renders).
 
+#### Performance checklist for your own flows
+
+The limit is Dataverse service protection on the flow's connection user, not the engine:
+[bulk-generation.md §6](bulk-generation.md#6-limits-and-throughput) has the numbers.
+
+1. **Many records:** use `SSSDocGenBulk`, or copy its pattern. Don't invent a new loop.
+2. **Apply to each:** Settings → **Concurrency control** on, degree **4** per connection user.
+   Sequential (the default) is slow; 20 or 50 turns into `429`s. Two DocGen calls in parallel
+   branches of one flow share the same budget, so count them too.
+3. **Retries:** the action's retry policy covers Dataverse `429`/5xx, but the plug-in's own
+   "is at capacity", "timed out after" and "a network error occurred" errors arrive as a 4xx
+   (IsvAborted) and are not retried. Wrap the action in a **Do until** (4 attempts, delay 30, 60,
+   90 s), as the bulk flow does, and always pass `IdempotencyKey`.
+4. **Triggers:** on *When a row is added, modified or deleted*, set **Select columns** to the one
+   column that matters (e.g. `statuscode`) and a **trigger condition** such as
+   `@equals(triggerOutputs()?['body/statuscode'], 2)`. Otherwise every save of the record
+   generates another document.
+5. **List rows:** **Select columns** = the id only, filter server-side, turn **Pagination** on with
+   a threshold, and use **Row count** while testing.
+6. **Payload:** with `Attach` true you rarely need `FileBase64`. Don't pass it through Compose or
+   variables: every reference copies the whole file into run history, and an action fails above
+   100 MB.
+7. **Timing:** run large batches off-peak. The first call after idle costs 10–20 s once per run,
+   not per record.
+8. **Above ~1,500 documents/hour:** split the records across flows with **different connection
+   users**, each with its own budget.
+
 ### From a model-driven app / Code App / Power Pages
 In a model-driven app, the **Generate Document** button on the form does all of this for you: it
 finds the active templates for the table, lets the user pick one when there are several, asks for

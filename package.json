@@ -14,7 +14,7 @@
     "register-commands": "node tools/register-commands.mjs"
   },
   "dependencies": {
-    "dotenv": "^18.0.9",
+    "dotenv": "^18.0.10",
     "handlebars": "^4.7.10",
     "qrcode-generator": "^2.0.4"
   }

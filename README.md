@@ -7,7 +7,7 @@ same folder): one command, `bash infra/install.sh`, from Azure Cloud Shell.
 
 | Path | What it is |
 |---|---|
-| `solution/dist/SSSDocGen_managed.zip` | The managed solution you import |
+| `solution/dist/SSSDocGen_managed.zip` | The managed solution. Not in the public repository: `infra/install.sh` downloads it from the public release registry |
 | `infra/` | Provisioning scripts and the Bicep template for the rendering container |
 | `templates/` | Template and dataset configuration, installed by `npm run seed` |
 | `roles/` | Security-role manifests, applied by `npm run sync-role` |

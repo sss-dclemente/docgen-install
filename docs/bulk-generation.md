@@ -14,11 +14,10 @@ reported on its own, so one bad record never stops the rest.
 | **Per record** | `sss_GenerateDocument` with `Attach = true` and an `IdempotencyKey`, then a retry policy and a per-record outcome |
 | **Per run** | A `Run_summary` (succeeded / replayed / warnings / severe warnings / failed). The run is marked **Failed** if any record failed or produced a severe warning. |
 
-> **Status: authored and packed offline, never imported.** The flow definitions were written and
-> checked without a Dataverse environment. The repo's tests validate structure, expression
-> references and agreement with the engine's messages, and `pac solution pack` / `unpack`
-> round-trips the package. No one has run them yet. The first import into a dev environment is the
-> real test: run §8 there before you rely on it in production.
+> **Status: imported and run once, in dev (2026-11-28).** Version 1.0.0.0 imported cleanly into a
+> dev environment on top of `SSSDocGen` 1.0.0.12, both flows turned on, and the §8 checklist
+> passed on a 6-record set. Throughput (§6) is still an estimate. Run §8 in your own dev
+> environment before you rely on it in production.
 
 ---
 
@@ -118,7 +117,7 @@ January 2027. Change the recurrence in the designer if you need a different sche
 | `sss_DocGenBulkIdColumn` | `accountid` |
 | `sss_DocGenBulkRecordSetType` | `view` |
 | `sss_DocGenBulkRecordSet` | `00000000-0000-0000-0000-000000000000` (a `savedqueryid`) |
-| `sss_DocGenBulkParameters` | `{"asOf":"{periodEnd}"}`, or empty |
+| `sss_DocGenBulkParameters` | `{"asOf":"{periodEnd}"}`. Defaults to `{}` (none) from 1.0.0.1 |
 
 In *Parameters*, `{periodEnd}` becomes the last day of the previous month and `{runDate}` becomes
 the run date, both as `yyyy-MM-dd`. That is how a statement run on 1 December can be *as of*
@@ -128,7 +127,12 @@ Prefer a **view** id here. Changing a view needs no change to the flow, and a lo
 string is more likely to hit the environment variable's length limit. The batch label is
 `sched-<run date>`, for example `sched-20261201`.
 
-If one of the six is empty or wrong, the run stops at `InvalidSettings` before it generates
+**All six need a value, or the flow cannot be turned on.** Power Automate refuses to activate a
+flow that reads an environment variable with no value, and an empty string counts as no value.
+`sss_DocGenBulkParameters` ships with default `{}` from 1.0.0.1, so leave it unset when the
+template takes no parameters (on 1.0.0.0, set it to `{}`).
+
+If one of the other five is wrong, the run stops at `InvalidSettings` before it generates
 anything.
 
 ---
@@ -268,6 +272,7 @@ idempotency key.
 | Symptom | Cause / fix |
 |---|---|
 | Flow is off after import and cannot be turned on | Its connection reference is not bound. Open **Solutions → SSS DocGen Bulk → Connection references** and set a connection |
+| Scheduled flow will not turn on: *Attribute 'value' was not found for environment variable …* | That variable has no value (§4). Every one of the six needs one. `sss_DocGenBulkParameters` defaults to `{}` from 1.0.0.1; on 1.0.0.0 set it to `{}` |
 | `IdempotencyKeyNotInstalled` | Prerequisite 2. The parameter is missing in this environment |
 | `InvalidSettings` | An input or variable is empty, the record set type is not `view` / `fetchxml` / `filter`, or the template code plus batch label is too long for the 128-character key |
 | `RecordSetTooLarge` | The view or FetchXML returned 5,000 rows. Split it, or use type `filter` |

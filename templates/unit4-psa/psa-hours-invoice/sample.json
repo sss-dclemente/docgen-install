@@ -1,0 +1,59 @@
+{
+  "invoice": [
+    {
+      "invoiceid": "c0ffee00-0000-4000-8000-000000000049",
+      "name": "Consultancy Services - October 2026",
+      "invoicenumber": "INV-00049",
+      "description": "Consultancy services, **October 2026**.",
+      "createdon": "2026-11-03T09:00:00Z",
+      "duedate": "2026-12-03T00:00:00",
+      "datedelivered": "2026-10-31T00:00:00",
+      "totallineitemamount": 2800.0,
+      "totaltax": 0.0,
+      "totalamount": 2800.0,
+      "psa_period": "October",
+      "psa_year": "2026",
+      "hours": [
+        {
+          "psa_hoursid": "c0ffee00-0000-4000-8000-000000000101",
+          "invoiceid": "c0ffee00-0000-4000-8000-000000000049",
+          "psa_name": "Requirements workshop",
+          "psa_start": "2026-10-06T09:00:00Z",
+          "psa_hours": 8.0,
+          "psa_sellingpriceperunit": 140.0,
+          "psa_sellingamount": 1120.0
+        },
+        {
+          "psa_hoursid": "c0ffee00-0000-4000-8000-000000000102",
+          "invoiceid": "c0ffee00-0000-4000-8000-000000000049",
+          "psa_name": "Solution design",
+          "psa_start": "2026-10-14T09:00:00Z",
+          "psa_hours": 12.0,
+          "psa_sellingpriceperunit": 140.0,
+          "psa_sellingamount": 1680.0
+        }
+      ],
+      "customer": {
+        "name": "Example Client LLC",
+        "address": "100 Example Street\n90024 California\nUnited States"
+      },
+      "project": {
+        "name": "Example Advisory",
+        "number": "PRJ-0001"
+      }
+    }
+  ],
+  "remit": {
+    "onlineUrl": null,
+    "checkPayee": "Example Firm LLP",
+    "checkAddress": [
+      "P.O. Box 00000",
+      "Example City, ST 00000"
+    ],
+    "bankName": "Example Bank",
+    "bankAddress": null,
+    "aba": "000000000",
+    "acct": "000000000",
+    "phone": "(000) 000-0000"
+  }
+}

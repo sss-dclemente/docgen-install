@@ -123,6 +123,7 @@ Rotation touches three systems, so re-run §2, §3 and §5 afterwards, in that o
 | 3.2 | Latest revision healthy | `az containerapp revision list -n <app> -g <rg> --query "[?properties.active].{name:name,state:properties.runningState,replicas:properties.replicas}" -o json` | exactly one active revision, `runningState` = `Running` (or `Scaled to 0` if idle) |
 | 3.3 | Image tag is the one you just pushed | §0 `image` | matches the intended tag — **not** `:latest` drifting to an older digest |
 | 3.4 | Managed identity can pull and read the vault | `az role assignment list --assignee <principal-id> --query "[].roleDefinitionName" -o tsv` | includes `AcrPull` and `Key Vault Secrets User` |
+| 3.4b | Deploy app is not the runtime app, and is not Owner | `az role assignment list --assignee <deploy-app-id> --all` and the same for the runtime app id | Deploy app: `Contributor` on the resource group and `AcrPush` on the registry, no other role. Runtime app: no Azure role. On the vendor subscription this fails until [`production-identity.md`](production-identity.md) has been run: `sss-docgen-prd` still holds Owner |
 | 3.5 | Health endpoint | `curl -s https://<fqdn>/health` | `{"status":"ok"}` (allow 10–20 s cold start) |
 | 3.6 | No startup errors in the last deploy | `az containerapp logs show -n <app> -g <rg> --tail 50` | no repeated secret-resolution or image-pull failures |
 

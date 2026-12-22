@@ -1,0 +1,18 @@
+<fetch>
+  <entity name="psa_hours">
+    <attribute name="psa_hoursid" />
+    <attribute name="psa_invoice" alias="invoiceid" />
+    <attribute name="psa_name" />
+    <attribute name="psa_start" />
+    <attribute name="psa_hours" />
+    <attribute name="psa_sellingpriceperunit" />
+    <attribute name="psa_sellingamount" />
+    <order attribute="psa_start" />
+    <filter type="and">
+      <condition attribute="statecode" operator="eq" value="0" />
+      <condition attribute="psa_invoice" operator="in">
+        <value>@entityId@</value>
+      </condition>
+    </filter>
+  </entity>
+</fetch>

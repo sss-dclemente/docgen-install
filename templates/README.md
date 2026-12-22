@@ -5,16 +5,17 @@ Practice Pro manifests and datasets were first produced by a one-off converter f
 definitions in `source-material/`; that converter has been removed, and these files are now the
 source.
 
-34 templates in six product folders: `practice-pro-365` (12), `unit4-psa` (5), `d365-sales` (7),
+35 templates in six product folders: `practice-pro-365` (12), `unit4-psa` (6), `d365-sales` (7),
 `d365-project-operations` (4), `d365-customer-service` (3), `d365-field-service` (3).
+`psa-hours-invoice` is the sixth Unit4 PSA template.
 
 **Draft templates.** A manifest with `"draft": true` is unverified: its bindings have not been
 checked against a real record. `seed` hard-deletes dataset rows the manifest no longer lists; outside a non-production `--env` it asks for `--yes` first (see `docs/install.md` §5). `seed` skips drafts unless `--include-drafts` is passed with a
-non-production `--env`. Draft today: 11 of the 12 Practice Pro templates and all 17 D365 starter
-templates.
+non-production `--env`. Draft today: 28 templates — 11 of the 12 Practice Pro templates and all 17 D365 starter
+templates. The six Unit4 PSA templates are not marked draft. They are not verified against a live org. Do not mark them verified.
 
-**Sample data.** 18 of 34 templates carry a `sample.json`, so `lint-template --all` checks bindings
-on 18; CI holds the remaining gap with `--max-unchecked 16`, to be lowered as samples land.
+**Sample data.** 19 of 35 templates carry a `sample.json`, so `lint-template --all` checks bindings
+on 19; CI holds the remaining gap with `--max-unchecked 16` (16 templates have no sample).
 
 - `account-statement-openchecks` — the only template verified against real data.
 - The 17 D365 starters — **synthetic** samples. Each is generated, not typed: flat dataset rows in
@@ -35,6 +36,10 @@ on 18; CI holds the remaining gap with `--max-unchecked 16`, to be lowered as sa
   invoice adds the SEPA payment slip (EPC QR with an RF reference); `PaymentQrPdfTests` renders it to
   a real PDF and scans the QR off the page. Their fixtures (`SampleRows/*-pt.rows.json`) are in EUR
   with Portuguese descriptions, and also feed the remittance block (`"remit"`) the invoice binds.
+
+**First client.** What is safe to name on an order, and what has to be generated in the client’s
+non-production environment before go-live, is [`docs/first-client-templates.md`](../docs/first-client-templates.md).
+This catalogue does not seed a production environment.
 
 ## Layout
 

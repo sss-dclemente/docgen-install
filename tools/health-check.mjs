@@ -7,7 +7,7 @@
 // Usage:
 //   npm run health -- --env dev [--code <template-code>] [--entity-id <guid>]
 //
-//   --code       template to render (default: the first sss_documenttemplate found)
+//   --code       template to render (default: the first active one whose target table has a record)
 //   --entity-id  record to render against (default: top-1 row of the template's target table)
 //   --env        loads .env.<name> (see tools/dataverse.mjs); else plain env vars
 //
@@ -37,43 +37,51 @@ async function getEntityMeta(client, logicalName) {
   return { entitySet: res.body.EntitySetName, primaryId: res.body.PrimaryIdAttribute };
 }
 
+// Id of any one row of the table, or undefined when it is empty or not in this environment.
+async function firstRecord(client, table) {
+  try {
+    const meta = await getEntityMeta(client, table);
+    const rows = await client.get(`${meta.entitySet}?$select=${meta.primaryId}&$top=1`);
+    return rows.body.value?.[0]?.[meta.primaryId];
+  } catch (err) {
+    if (err.status === 404) return undefined;
+    throw err;
+  }
+}
+
 async function main() {
   const args = parseArgs(process.argv.slice(2));
   loadEnv(args.env);
   const config = getConfig();
-  // With no --code / --entity-id this renders the FIRST template and FIRST record of whatever org
+  // With no --code / --entity-id this renders the first template that has a record in whatever org
   // it is pointed at, so say which org that is before touching it.
   announceTarget("health-check", config, args.env);
   const client = createClient(config);
 
-  // 1. Pick the template.
-  let code = args.code;
-  let target;
-  if (code) {
-    const t = await client.get(
-      `sss_documenttemplates(sss_code=${odataLiteral(code)})?$select=sss_code,sss_targetentity`,
-    );
-    target = t.body.sss_targetentity;
-  } else {
-    const t = await client.get(
-      `sss_documenttemplates?$select=sss_code,sss_targetentity&$top=1`,
-    );
-    if (!t.body.value?.length) throw new Error("No sss_documenttemplate rows found — seed templates first.");
-    code = t.body.value[0].sss_code;
-    target = t.body.value[0].sss_targetentity;
-  }
-  if (!target) throw new Error(`Template '${code}' has no sss_targetentity set.`);
-  console.log(`  template: ${code}  (target: ${target})`);
+  // 1. Pick the template: the named one, else each active template until one has a record to render.
+  const candidates = args.code
+    ? [(await client.get(`sss_documenttemplates(sss_code=${odataLiteral(args.code)})?$select=sss_code,sss_targetentity`)).body]
+    : (await client.get("sss_documenttemplates?$select=sss_code,sss_targetentity&$filter=statecode eq 0&$orderby=sss_code")).body.value ?? [];
+  if (!candidates.length) throw new Error("No active sss_documenttemplate rows found — seed templates first.");
 
   // 2. Pick a record.
-  let entityId = args.entityId;
-  if (!entityId) {
-    const meta = await getEntityMeta(client, target);
-    const rows = await client.get(`${meta.entitySet}?$select=${meta.primaryId}&$top=1`);
-    if (!rows.body.value?.length) {
-      throw new Error(`No rows in '${target}' to render against. Pass --entity-id, or add a record.`);
+  let code, entityId;
+  const empty = [];
+  for (const { sss_code, sss_targetentity: target } of candidates) {
+    if (!target) {
+      if (args.code) throw new Error(`Template '${sss_code}' has no sss_targetentity set.`);
+      continue;
     }
-    entityId = rows.body.value[0][meta.primaryId];
+    entityId = args.entityId ?? (await firstRecord(client, target));
+    if (entityId) {
+      code = sss_code;
+      console.log(`  template: ${code}  (target: ${target})`);
+      break;
+    }
+    empty.push(target);
+  }
+  if (!entityId) {
+    throw new Error(`No rows in '${[...new Set(empty)].join("', '")}' to render against. Pass --entity-id, or add a record.`);
   }
   console.log(`  record:   ${entityId}`);
 

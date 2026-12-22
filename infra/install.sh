@@ -7,25 +7,26 @@
 # No PowerShell, no pac, no GitHub PAT.
 #
 #   SUBSCRIPTION_ID=<guid> DATAVERSE_URL=https://<org>.crm4.dynamics.com \
-#   ROLE_MANIFEST=roles/unit4-psa.json \
-#   SSS_REGISTRY=<registry>.azurecr.io SSS_REGISTRY_USER=<token-name> SSS_REGISTRY_TOKEN=<password> \
-#   ./infra/install.sh
+#   ALERT_EMAIL=<admin@your-domain> ./infra/install.sh
 #
 # Re-run the same command after any failure: every step is create-or-skip.
 #
+#   ./infra/install.sh --upgrade            upgrade a live install: solution, then image. No templates,
+#                                           no settings touched. Same SUBSCRIPTION_ID and DATAVERSE_URL.
 #   ./infra/install.sh --license <key>      add the licence key later (never part of the install)
 #   ./infra/install.sh --check-inputs       validate the inputs and stop
 #
 # Inputs (environment variables):
 #   SUBSCRIPTION_ID       required  Azure subscription to deploy into
 #   DATAVERSE_URL         required  https://<org>.crm<N>.dynamics.com
-#   ROLE_MANIFEST         required  roles/unit4-psa.json or roles/practice-pro-365.json — the data model
+#   ALERT_EMAIL           required  address notified of 5xx and replica restarts. No default.
+#   ROLE_MANIFEST         optional  roles/unit4-psa.json or roles/practice-pro-365.json — the data model.
+#                                   Default: practice-pro-365 when the ts_invoice table exists, else unit4-psa.
 #   LOCATION              optional  Azure region (default westeurope)
 #   ENVN                  optional  dev | tst | prd (default prd)
 #   LICENSING_PUBLIC_KEY  optional  base64 public key supplied with your licence
-#   SSS_REGISTRY, SSS_REGISTRY_USER, SSS_REGISTRY_TOKEN
-#                         required: the pull-only token you were given
-#   IMAGE_TAG             optional  image tag to install (default stable)
+#   IMAGE_TAG             optional  release to install (default stable)
+#   SSS_REGISTRY          optional  default sssdocgenreleases.azurecr.io (public, anonymous pull)
 #   RESOURCE_GROUP, ACR_NAME, KEY_VAULT_NAME, APP_NAME
 #                         optional  override the generated resource names
 #
@@ -52,14 +53,15 @@ step() { STEP_NAME="$*"; printf '\n[%s +%s] %s\n' "$(date -u +%H:%M:%SZ)" "$(ela
 note() { printf '    %s\n' "$*"; }
 die()  { red "ERROR: $*" >&2; exit 1; }
 
-usage() { sed -n '2,34p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; }
+usage() { sed -n '2,36p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; }
 
 # ------------------------------------------------------------------------------------------- args
-LICENSE_KEY="" CHECK_ONLY=0
+LICENSE_KEY="" CHECK_ONLY=0 UPGRADE=0
 while (($#)); do
   case "$1" in
     --license) [[ $# -ge 2 && -n "$2" && "$2" != --* ]] || die "--license needs the key."; LICENSE_KEY="$2"; shift ;;
     --check-inputs) CHECK_ONLY=1 ;;
+    --upgrade) UPGRADE=1 ;;
     -h | --help) usage; exit 0 ;;
     *) die "Unknown argument '$1'. See --help." ;;
   esac
@@ -97,23 +99,36 @@ fi
 SUBSCRIPTION_ID="${SUBSCRIPTION_ID:-}" ROLE_MANIFEST="${ROLE_MANIFEST:-}"
 LOCATION="${LOCATION:-westeurope}" ENVN="${ENVN:-prd}" IMAGE_TAG="${IMAGE_TAG:-stable}"
 LICENSING_PUBLIC_KEY="${LICENSING_PUBLIC_KEY:-}"
+ALERT_EMAIL="${ALERT_EMAIL:-}"
 [[ "$SUBSCRIPTION_ID" =~ $GUID_RE ]] || die "SUBSCRIPTION_ID must be a subscription GUID (az account list -o table)."
+((UPGRADE)) || [[ "$ALERT_EMAIL" =~ ^[^[:space:]@]+@[^[:space:]@]+\.[^[:space:]@]+$ ]] ||
+  die "ALERT_EMAIL is required: the address in this subscription that should receive 5xx and restart alerts. The install does not choose one."
 [[ "$ENVN" =~ ^(dev|tst|prd)$ ]] || die "ENVN must be dev, tst or prd (got '$ENVN')."
-[[ -n "$ROLE_MANIFEST" ]] || die "ROLE_MANIFEST is required: the roles/ file for this environment's data model ($(ls roles | grep -v '^docgen-' | tr '\n' ' '))."
+if [[ -z "$ROLE_MANIFEST" ]]; then
+  # The data model decides the render role: Practice Pro 365 has ts_invoice, Unit4 PSA does not.
+  tok=$(az account get-access-token --resource "$DATAVERSE_URL" --query accessToken -o tsv) ||
+    die "Could not get a Dataverse token for $DATAVERSE_URL. Are you signed in as one of its administrators?"
+  code=$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $tok" \
+    "$DATAVERSE_URL/api/data/v9.2/EntityDefinitions(LogicalName='ts_invoice')?\$select=LogicalName")
+  case $code in
+    200) ROLE_MANIFEST=roles/practice-pro-365.json ;;
+    404) ROLE_MANIFEST=roles/unit4-psa.json ;;
+    *) die "Could not read $DATAVERSE_URL (HTTP $code) to pick the data model. Set ROLE_MANIFEST." ;;
+  esac
+  note "data model: $ROLE_MANIFEST"
+fi
 [[ -f "$ROLE_MANIFEST" ]] || die "ROLE_MANIFEST '$ROLE_MANIFEST' not found."
 [[ "$(node -p "require('./$ROLE_MANIFEST').role" 2>/dev/null)" == "$RENDER_ROLE" ]] ||
   die "ROLE_MANIFEST must be a render manifest (role '$RENDER_ROLE'), not '$ROLE_MANIFEST'."
 [[ -z "$LICENSING_PUBLIC_KEY" || "$LICENSING_PUBLIC_KEY" =~ ^[A-Za-z0-9+/]+=*$ ]] ||
   die "LICENSING_PUBLIC_KEY must be the base64 key you were given, on one line."
-[[ -n "${SSS_REGISTRY:-}" && -n "${SSS_REGISTRY_USER:-}" && -n "${SSS_REGISTRY_TOKEN:-}" ]] ||
-  die "SSS_REGISTRY, SSS_REGISTRY_USER and SSS_REGISTRY_TOKEN are required."
+SSS_REGISTRY="${SSS_REGISTRY:-sssdocgenreleases.azurecr.io}"; SSS_REGISTRY="${SSS_REGISTRY%/}"
 # The managed solution is not in the public repo: it is pulled from the SSS registry (OCI artifact
-# sss-docgen-solution, same tag as the image) and checked against the layer digest.
+# sss-docgen-solution, same tag as the image; anonymous pull) and checked against the layer digest.
 fetch_solution() {
-  local reg="${SSS_REGISTRY%/}" repo=sss-docgen-solution tok digest
-  tok=$(curl -fsS -u "$SSS_REGISTRY_USER:$SSS_REGISTRY_TOKEN" \
-    "https://$reg/oauth2/token?service=$reg&scope=repository:$repo:pull" | jq -r .access_token) ||
-    die "SSS registry rejected the token (SSS_REGISTRY_USER / SSS_REGISTRY_TOKEN)."
+  local reg="$SSS_REGISTRY" repo=sss-docgen-solution tok digest
+  tok=$(curl -fsS "https://$reg/oauth2/token?service=$reg&scope=repository:$repo:pull" | jq -r .access_token) ||
+    die "Could not reach the SSS registry $reg."
   digest=$(curl -fsS -H "Authorization: Bearer $tok" -H "Accept: application/vnd.oci.image.manifest.v1+json" \
     "https://$reg/v2/$repo/manifests/$IMAGE_TAG" | jq -r '.layers[0].digest') ||
     die "$repo:$IMAGE_TAG not found in $reg."
@@ -122,7 +137,8 @@ fetch_solution() {
   echo "${digest#sha256:}  $ZIP.part" | sha256sum -c --quiet - || { rm -f "$ZIP.part"; die "$ZIP failed its checksum."; }
   mv "$ZIP.part" "$ZIP"
 }
-if [[ ! -f "$ZIP" ]]; then
+# An upgrade always downloads the release it names, never a zip left over from an earlier run.
+if ((UPGRADE && !CHECK_ONLY)) || [[ ! -f "$ZIP" ]]; then
   for tool in curl jq sha256sum; do command -v "$tool" >/dev/null || die "'$tool' not found."; done
   note "downloading the managed solution ($IMAGE_TAG) from $SSS_REGISTRY"
   fetch_solution
@@ -145,6 +161,42 @@ ACR="${ACR_NAME:-sssdg$ENVN$SUFFIX}"      # globally unique, 5-50 alphanumerics
 KV="${KEY_VAULT_NAME:-sssdg-$ENVN-$SUFFIX}" # globally unique, 3-24 characters
 APP="${APP_NAME:-sss-docgen-$ENVN}"
 CONTAINER_APP="sss-docgen-$ENVN-app"      # ${prefix}-${env}-app in main.bicep
+
+# ------------------------------------------------------------------------------------- upgrade
+# Solution first, image second (an old image on a new solution renders; the reverse can fail every
+# render), then the health check. Never seeds templates and never redeploys main.bicep, so edited
+# templates and every container setting stay as they are (docs/install.md, Upgrade).
+if ((UPGRADE)); then
+  az account set --subscription "$SUBSCRIPTION_ID" || die "Cannot select subscription $SUBSCRIPTION_ID."
+  OLD_IMAGE=$(az containerapp show -n "$CONTAINER_APP" -g "$RG" --query "properties.template.containers[0].image" -o tsv) ||
+    die "No DocGen container app '$CONTAINER_APP' in '$RG'. Install first, or set ENVN/RESOURCE_GROUP."
+  # The registry the app already pulls from: setup-azure.ps1 installs do not use install.sh's name.
+  ACR="${OLD_IMAGE%%.*}"
+  # An unset mode means Enforce, which refuses every render until both halves of the signing key
+  # exist. An install with neither mode nor key starts in Audit instead (docs/tenant-setup.md §4.4).
+  # By name, not value: an empty mode is a deliberate Off, and a key means Enforce already works.
+  CALLER=$(az containerapp show -n "$CONTAINER_APP" -g "$RG" --query "properties.template.containers[0].env[?name=='Caller__Mode' || name=='Caller__SigningKey'].name | [0]" -o tsv)
+  AUDIT=(); [[ -n "$CALLER" ]] || { AUDIT=(--set-env-vars Caller__Mode=Audit); note "no Caller__Mode and no signing key; the update sets it to Audit"; }
+  note "rollback: az containerapp update -n $CONTAINER_APP -g $RG --image $OLD_IMAGE"
+  ensure_npm
+  VERSION=$(unzip -p "$ZIP" solution.xml | grep -o '<Version>[^<]*' | head -1 | cut -d'>' -f2)
+  step "1/3 Dataverse: import $ZIP ($VERSION)"
+  dv tools/install-dataverse.mjs import --zip "$ZIP" --version "$VERSION"
+  dv tools/install-dataverse.mjs wait-key
+  step "2/3 Container image $IMAGE_TAG"
+  az acr import --name "$ACR" --source "$SSS_REGISTRY/sss-docgen-api:$IMAGE_TAG" --image "sss-docgen-api:v$VERSION" --force -o none
+  # Stored under its version, never over the tag that is running (stable): that would turn the
+  # rollback line above into the new image. By digest, so a new image always starts a new revision.
+  DIGEST=$(az acr repository show -n "$ACR" --image "sss-docgen-api:v$VERSION" --query digest -o tsv)
+  if [[ "$OLD_IMAGE" == *"@$DIGEST" && ${#AUDIT[@]} == 0 ]]; then note "already on $DIGEST; skipped"
+  else az containerapp update -n "$CONTAINER_APP" -g "$RG" --image "$ACR.azurecr.io/sss-docgen-api@$DIGEST" ${AUDIT[@]+"${AUDIT[@]}"} -o none; fi
+  step "3/3 Health check (end-to-end PDF)"
+  for attempt in 1 2 3; do
+    dv tools/health-check.mjs && { trap - EXIT; green "GREEN — upgraded to $VERSION. Total $(elapsed)."; exit 0; }
+    ((attempt < 3)) && { note "retrying in 60 s"; sleep 60; }
+  done
+  die "Solution $VERSION and its image are in place, but the health check did not produce a PDF. Read its message above first (docs/tenant-setup.md §7 lists the usual causes). Use the rollback command only if documents that worked before the upgrade now fail."
+fi
 
 # ----------------------------------------------------------------------------------- 1 preflight
 step "1/12 Preflight (read-only)"
@@ -267,10 +319,7 @@ step "5/12 Container image $IMAGE"
 if [[ -n "$(az acr repository show-tags -n "$ACR" --repository sss-docgen-api --query "[?@=='$IMAGE_TAG']" -o tsv 2>/dev/null)" ]]; then
   note "already in $ACR; skipped"
 else
-  # ponytail: az acr import has no stdin form for --password, so the pull-only token is on this
-  # process's command line for the seconds the import runs. It can only pull one repository.
-  az acr import --name "$ACR" --source "${SSS_REGISTRY%/}/sss-docgen-api:$IMAGE_TAG" --image "sss-docgen-api:$IMAGE_TAG" \
-    --username "$SSS_REGISTRY_USER" --password "$SSS_REGISTRY_TOKEN" -o none
+  az acr import --name "$ACR" --source "$SSS_REGISTRY/sss-docgen-api:$IMAGE_TAG" --image "sss-docgen-api:$IMAGE_TAG" -o none
 fi
 
 # -------------------------------------------------------------------------------- 6 container app
@@ -279,7 +328,8 @@ deploy() {
   az deployment group create -g "$RG" -n main --template-file infra/main.bicep -o none --parameters \
     env="$ENVN" containerImage="$IMAGE" acrName="$ACR" keyVaultName="$KV" \
     entraTenantId="$TENANT_ID" entraClientId="$CLIENT_ID" dataverseUrl="$DATAVERSE_URL" \
-    callerSigningKeySecretName="$KV_CALLER_KEY" licensingPublicKey="$LICENSING_PUBLIC_KEY"
+    callerSigningKeySecretName="$KV_CALLER_KEY" licensingPublicKey="$LICENSING_PUBLIC_KEY" \
+    alertEmail="$ALERT_EMAIL"
 }
 principal() { az containerapp show -n "$CONTAINER_APP" -g "$RG" --query identity.principalId -o tsv 2>/dev/null || true; }
 PRINCIPAL_ID=$(principal)
@@ -290,6 +340,10 @@ if [[ -z "$PRINCIPAL_ID" ]]; then
   PRINCIPAL_ID=$(principal)
 fi
 [[ -n "$PRINCIPAL_ID" ]] || die "Could not read the container app's managed identity."
+# These two roles go to the container's managed identity, not to the Entra app $CLIENT_ID.
+# The runtime app gets no Azure role. A GitHub deploy identity is a second app
+# (infra/setup-deploy-identity.sh): Contributor on this resource group and AcrPush on this
+# registry. Never Owner. See docs/production-identity.md.
 NEW=$(grant "$PRINCIPAL_ID" ServicePrincipal AcrPull "$ACR_ID"; grant "$PRINCIPAL_ID" ServicePrincipal "Key Vault Secrets User" "$KV_ID")
 [[ -n "$NEW" ]] && { note "granted AcrPull + Key Vault Secrets User; waiting 60 s for them to apply"; sleep 60; }
 deploy

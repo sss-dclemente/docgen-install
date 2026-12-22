@@ -14,10 +14,12 @@ One command, Azure and Dataverse together, from **[shell.azure.com](https://shel
 **Bash**. Run it from the unzipped client bundle:
 
 ```bash
-SUBSCRIPTION_ID=<guid> DATAVERSE_URL=https://<org>.crm4.dynamics.com ROLE_MANIFEST=roles/unit4-psa.json \
-SSS_REGISTRY=<registry>.azurecr.io SSS_REGISTRY_USER=<token-name> SSS_REGISTRY_TOKEN=<token> \
-bash infra/install.sh
+SUBSCRIPTION_ID=<guid> DATAVERSE_URL=https://<org>.crm4.dynamics.com ALERT_EMAIL=<admin@your-domain> \
+bash infra/install.sh            # upgrade a live install: add --upgrade (no ALERT_EMAIL needed)
 ```
+
+`ALERT_EMAIL` is required. It is the address in the customer's subscription that receives the 5xx
+and restart alerts. There is no default.
 
 [`docs/install.md`](../docs/install.md) has the inputs, what each of the twelve steps does, and what
 to do after it is green. It is safe to re-run after a failure.
@@ -45,9 +47,16 @@ that has been validated on a live tenant. Neither creates the `DocGen.Invoke` ap
      role (read on target tables + CRUD on `sss_documenttemplate` /
      `sss_templatedataset` for seeding).
 3. **GitHub OIDC for deploys**
-   - App registration (or reuse one) with a federated credential for this repo
-     (`repo:<org>/<repo>:environment:<env>`), granted `Contributor` on the
-     resource group and permission to run `az acr build` (`AcrPush` on the ACR).
+   - A **second** app registration, `sss-docgen-deploy-<env>`, not the runtime
+     app. Federated credential for this repo
+     (`repo:<org>/<repo>:environment:<env>`, or the id-based subject already
+     working in dev — copy it, do not invent it). `Contributor` on the
+     resource group and `AcrPush` on the ACR. No Owner, no subscription role,
+     no Key Vault role. The runtime app gets no Azure role.
+   - `infra/setup-deploy-identity.sh` prints that plan and, with `--apply`,
+     creates it. Removing the Owner assignments that `sss-docgen-prd` still
+     holds is [`docs/production-identity.md`](../docs/production-identity.md),
+     and only after a dev deploy with the new app has returned `healthz 200`.
 4. **First deploy** (order matters):
    1. Run the `deploy` workflow (or `az acr build` + `az deployment group create`
       manually). The image must exist in ACR before the app can start, hence

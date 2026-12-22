@@ -105,11 +105,19 @@ together.
 ### 3.5 If you will run the supplied CI workflows
 
 The deploy workflow authenticates to Azure with **OIDC**, not a stored secret. That requires a
-**federated credential** on an app registration, scoped to your repository and environment
-(`repo:<org>/<repo>:environment:<env>`), granted `Contributor` on the resource group and `AcrPush`
-on the registry.
+**federated credential** on an app registration that is **not** the runtime app from §3.1.
+`infra/setup-deploy-identity.sh` creates `sss-docgen-deploy-<env>` and grants it `Contributor` on
+the resource group and `AcrPush` on the registry. It does not grant Owner, a subscription role, or
+any role to the runtime app. The runtime app needs no Azure role: the container’s managed identity
+pulls the image and reads Key Vault.
 
-**The setup scripts do not create this** — it is a manual step. The workflow references three
+Copy the federated-credential subject from a deploy that already works
+(`repo:<org>/<repo>:environment:<env>`, or GitHub’s id-based subject). Do not invent an owner id.
+The vendor production app `sss-docgen-prd` still holds subscription Owner; the commands that remove
+it, after a dev deploy with the new app has returned `healthz 200`, are
+[`production-identity.md`](production-identity.md). Do not grant that shape in a customer tenant.
+
+The workflow references three
 repository secrets (`AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`); if they are
 unset, `azure/login` fails in under a second with *"Not all values are present"* and every
 subsequent step is skipped.

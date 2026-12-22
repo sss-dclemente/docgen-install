@@ -479,6 +479,12 @@ environment's own metadata.
 environment fails the import, and the two product models never coexist — so this must become one role
 per model, not one role listing both.
 
+### 4.3e Azure roles on the Entra app — **open on the vendor production subscription**
+
+The runtime app registration is the Dataverse application user and the client-credentials caller. It needs no Azure role. Image pull and the Key Vault read belong to the container’s system-assigned identity (`AcrPull`, `Key Vault Secrets User`). A GitHub deploy uses a second app, `sss-docgen-deploy-<env>`, with `Contributor` on that environment’s resource group and `AcrPush` on that environment’s registry. Dev already deploys with those two roles.
+
+On the vendor subscription the production runtime app `sss-docgen-prd` still holds **Owner** on the subscription, the resource group, and the Key Vault ([#74](https://github.com/sss-dclemente/DocGen/issues/74)). A leaked runtime secret is then Owner of the subscription. The intended roles and the deletion commands are [`production-identity.md`](production-identity.md). They have not been run. A customer install does not copy them: `install.sh` grants the container identity, not the Entra app, and it does not grant Owner to either.
+
 ### 4.4 The client secret is stored in plain text in Dataverse — **open; a permanent property of the current install model**
 
 **What it is.** The plugin reads its configuration through `RetrieveEnvironmentVariableValue`, which
@@ -575,8 +581,9 @@ has not been cut over does not break on the new assembly.
 That path is the managed-identity install above, narrowed to one Azure call (Key Vault), and it
 is not free: the assembly has to be Authenticode-signed, each environment needs its own federated
 credential, and a `managedidentity` row has to be bound to the assembly. The procedure is
-[`segredo-key-vault.md`](segredo-key-vault.md). It has **not** been run in production. An
-environment still on the Text variable — which is every environment this paragraph was written
+[`segredo-key-vault.md`](segredo-key-vault.md). The flip — mode on, one render, clear the Text
+value, record the date — is [`keyvault-cutover.md`](keyvault-cutover.md). It has **not** been run
+in production. An environment still on the Text variable — which is every environment this paragraph was written
 for, including the vendor's — is unchanged, and the two mitigations below are still the whole
 control there.
 
