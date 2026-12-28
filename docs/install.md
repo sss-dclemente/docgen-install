@@ -280,5 +280,5 @@ Dataverse credentials, and every one of these commands is a live mutation.
 | `install.sh` steps 1–6 (`az ad`, `az rest` to Graph, `az acr import`, `az keyvault`, `az deployment group create`, role assignments) | By inspection only. They follow `infra/setup-azure.ps1` and [tenant-setup.md](tenant-setup.md) §3–§4; the Bicep parameters were checked against the `param` list of `infra/main.bicep`. `az keyvault secret set --file /dev/stdin` relies on Cloud Shell being Linux. |
 | `sync-role.mjs`, `seed.mjs`, `health-check.mjs` with `DATAVERSE_TOKEN` | By inspection only — the token mode is the one `tools/dataverse.mjs` documents; the tools themselves are unchanged and covered by their own tests. |
 | `install.sh --license <key>` | Mocked only (licence row create-or-skip). The `Status=ok` check reads `sss_GetDocGenUsage`, which needs the live container. |
-| `pac solution import …` and the other manual steps | By inspection only, as before. The zip's version is 1.0.0.13 (read from `solution.xml` inside `solution/dist/SSSDocGen_managed.zip`). |
+| `pac solution import …` and the other manual steps | By inspection only, as before. The zip's version is 1.0.0.14 (read from `solution.xml` inside `solution/dist/SSSDocGen_managed.zip`). |
 
