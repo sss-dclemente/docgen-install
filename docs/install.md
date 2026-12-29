@@ -191,6 +191,61 @@ npm run health -- --env <env>
 
 Resolves a template, grabs a sample record of its target table, calls `sss_GenerateDocument`, and asserts a real PDF comes back — exit 0 green / 1 red. Or manually: open a record of the template's table → **Generate Document** → pick a template → a PDF downloads.
 
+## Diagnose
+
+All read-only. Run them in the same shell as the install (`az` signed in to the client tenant,
+`DATAVERSE_URL` set) and send the output, never secret values.
+
+```bash
+az account show --query "{sub:name, tenant:tenantId}" -o table      # right tenant and subscription?
+bash infra/install.sh --check-inputs                                  # inputs only, no az writes
+
+# Which DocGen APIs exist, which image they run and which Dataverse each serves
+az containerapp list --query "[?contains(name,'docgen')].{app:name, rg:resourceGroup, image:properties.template.containers[0].image, dataverse:properties.template.containers[0].env[?name=='Dataverse__Url'].value | [0]}" -o table
+
+# Last API errors (replace <envn>)
+az containerapp logs show -g rg-sss-docgen-<envn> -n sss-docgen-<envn>-app --tail 100
+
+DV="$DATAVERSE_URL/api/data/v9.2"
+# Installed solution
+az rest --method GET --resource "$DATAVERSE_URL" --uri "$DV/solutions?\$select=uniquename,version,ismanaged&\$filter=uniquename eq 'SSSDocGen'"
+# Non-secret environment variables only. Never expand all sss_DocGen* values: sss_DocGenClientSecret
+# and sss_DocGenCallerSigningKey can be Text variables and would print in clear.
+az rest --method GET --resource "$DATAVERSE_URL" --uri "$DV/environmentvariabledefinitions?\$select=schemaname&\$filter=schemaname eq 'sss_DocGenApiBaseUrl' or schemaname eq 'sss_DocGenClientId' or schemaname eq 'sss_DocGenAuthMode'&\$expand=environmentvariabledefinition_environmentvariablevalue(\$select=value)" --query "value[].{name:schemaname, value:environmentvariabledefinition_environmentvariablevalue[0].value}" -o table
+# Application user enabled? (client id of the sss-docgen-<envn> app registration)
+APP_ID=$(az ad app list --display-name sss-docgen-<envn> --query "[0].appId" -o tsv)
+az rest --method GET --resource "$DATAVERSE_URL" --uri "$DV/systemusers?\$select=fullname,isdisabled&\$filter=applicationid eq $APP_ID"
+
+npm run health -- --env <envn>                                        # end-to-end PDF
+```
+
+What to look for: `sss_DocGenApiBaseUrl` and `sss_DocGenClientId` must belong to **this** environment's
+container app and app registration; the container app's `Dataverse__Url` must be this environment; the
+application user must not be disabled (Administration mode off). A RED from `install.sh` names the step;
+fix the cause and re-run the same command.
+
+### Common errors
+
+| Error (step) | Cause | Fix |
+|---|---|---|
+| `ENVN must be dev, tst or prd` | Value like `sandbox` | `export ENVN=tst` |
+| `You cannot create app registrations in this tenant` (1) | Missing Entra role | Application Administrator, or someone pre-creates `sss-docgen-<env>` |
+| `You need Owner (or Contributor + User Access Administrator)` (1) | Subscription permissions | Ask for those roles |
+| `VaultAlreadyExists` / `soft-deleted` (3) | Earlier attempt deleted the RG; KV kept 90 days | `az keyvault recover -n <name>` or `export KEY_VAULT_NAME=sssdg-<env>2-<suffix>` |
+| Registry name not available (3) | Name taken | `export ACR_NAME=sssdg<env>2<suffix>` |
+| `StorageAccountAlreadyTaken` (6) | `sssdocgen<env>docs` is global and fixed in `main.bicep` | Use another `ENVN`; real fix needs a bicep parameter |
+| `Could not get a Dataverse token` | Not admin in that environment, or wrong URL | Check `.crm.` vs `.crm4.` and System Administrator |
+| `Role '...' not found in the root business unit` (9) | Step 8 failed first | Re-run; read step 8's error |
+| Health check 403 (11) | `DocGen.Invoke` not yet in the token | Wait 5 min, re-run |
+| Health check 401 (11) | Signing key differs between container and `sss_DocGenCallerSigningKey` | Re-run; if it repeats, compare the two (names only) |
+| Every render refused | `Caller__Mode` unset = Enforce | Set `Caller__Mode=Audit` (install/upgrade do it when unset) |
+| `AADSTS7000215 invalid client secret` | Env vars still hold another environment's secret (copied sandbox) | Re-run the script; step 9 rewrites them |
+| `The user is disabled` / `not a member of the organization` | Administration mode on, or application user disabled | PPAC → environment → Edit → Administration mode off |
+| `0x80040205` on save | Notes disabled on the table | Enable Notes |
+| Generate Document hits prod | Sandbox env vars still point to prod | Check `sss_DocGenApiBaseUrl` / `sss_DocGenClientId`; re-run the script |
+| Upgrade import fails: plug-in type missing (e.g. `NotifyClientPlugin`) | Old custom build in the target | Solution ≥ 1.0.0.14 ships assembly 1.1.0.0 with new ids; the stray type can go |
+| Wait-key times out after 15 min | Installer ≤ 1.0.0.12 looked for `sss_code_key` (real: `sss_codekey`) | Use ≥ 1.0.0.13 |
+
 ## Upgrade, rollback, uninstall
 
 By inspection only, like the rest of this page: none of it has been run against a client tenant.

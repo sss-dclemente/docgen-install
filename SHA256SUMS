@@ -1,3 +1,4 @@
+ae23589858fcece56887165fbe9a9cd7eb90600dd008a93d1540066687e4a733  ./AGENTS.md
 3c8721725edfdfd5ee252d53edba1fe1d9d31b4a582f05d9dbb8502b0ad530d2  ./docs/bulk-generation.md
 d52df4a702fa09c87e448bbf1f2ca4edc28a163a05952d13997d0ffe989820ab  ./docs/client/feature-one-pager.html
 6436359d950d1a211047be3a7474a00243d3953328f717f0ac7c28cdeea03abf  ./docs/client/install-guide.md
@@ -5,7 +6,7 @@ e8cedfab80150c0bb30ffccbb8c54facee5a0b245cbd2b1c93dc21ed2a15174a  ./docs/client/
 993aae2667be3805ac083821b546cfd605ec9cac8239fb7c4dcc2996ac749c59  ./docs/client/SSS-DocGen-Installation-Guide-pt.pdf
 93e54784a42f33a1be117e7870bb1d7ed85a0f236fa4be91f8670cd4f09e94fe  ./docs/cost-efficiency.md
 576307da76683c47f7ae9d89da72ad330b7c75d355a926a44a574d1e70e519aa  ./docs/deployment-verification.md
-c17b3cab343f3696d88053372b71e300d51a4162bf523c914fbcc60885b237e7  ./docs/install.md
+8707c22dc0f41078081b83623456d329013d09a5cef1d64668734e6c8829208b  ./docs/install.md
 9adc004de3e4bd0c6d867b51c6a24313afd16fbafce99aec6567616aa36fcfd9  ./docs/plugin-registration.md
 fe001875bf0f8a107a1788d5f24097c3bdc2d5e2c2c14e7dc5272f7601db556e  ./docs/README.md
 08eba45b128886f5c3e152efc986e5bdcefd761043b68e6d75cb453ae5a81b02  ./docs/security-and-compliance.md
