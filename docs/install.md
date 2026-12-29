@@ -238,7 +238,7 @@ fix the cause and re-run the same command.
 | `Role '...' not found in the root business unit` (9) | Step 8 failed first | Re-run; read step 8's error |
 | Health check 403 (11) | `DocGen.Invoke` not yet in the token | Wait 5 min, re-run |
 | Health check 401 (11) | Signing key differs between container and `sss_DocGenCallerSigningKey` | Re-run; if it repeats, compare the two (names only) |
-| Every render refused | `Caller__Mode` unset = Enforce | Set `Caller__Mode=Audit` (install/upgrade do it when unset) |
+| Every render refused | `Caller__Mode` unset = Enforce | No signing key either: `install.sh --upgrade` sets `Audit`. Signing key present: keep Enforce and fix the key mismatch |
 | `AADSTS7000215 invalid client secret` | Env vars still hold another environment's secret (copied sandbox) | Re-run the script; step 9 rewrites them |
 | `The user is disabled` / `not a member of the organization` | Administration mode on, or application user disabled | PPAC → environment → Edit → Administration mode off |
 | `0x80040205` on save | Notes disabled on the table | Enable Notes |
