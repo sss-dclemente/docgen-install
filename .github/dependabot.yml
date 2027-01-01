@@ -1,0 +1,13 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: "/"
+    schedule:
+      interval: weekly
+      day: monday
+      timezone: Europe/Lisbon
+    groups:
+      minor-patch:
+        update-types:
+          - minor
+          - patch
